@@ -1,0 +1,277 @@
+{
+ "takenOn": "2026-11-28",
+ "quotes": {
+  "AAPL": {
+   "price": "231.40",
+   "change": "1.85",
+   "changePercent": "0.81"
+  },
+  "MSFT": {
+   "price": "428.15",
+   "change": "-2.10",
+   "changePercent": "-0.49"
+  },
+  "GOOGL": {
+   "price": "176.80",
+   "change": "0.95",
+   "changePercent": "0.54"
+  },
+  "AMZN": {
+   "price": "208.35",
+   "change": "1.40",
+   "changePercent": "0.68"
+  },
+  "NVDA": {
+   "price": "141.20",
+   "change": "3.05",
+   "changePercent": "2.21"
+  },
+  "META": {
+   "price": "585.60",
+   "change": "-4.20",
+   "changePercent": "-0.71"
+  },
+  "TSLA": {
+   "price": "342.70",
+   "change": "6.15",
+   "changePercent": "1.83"
+  },
+  "JPM": {
+   "price": "245.30",
+   "change": "0.80",
+   "changePercent": "0.33"
+  },
+  "V": {
+   "price": "310.45",
+   "change": "-0.65",
+   "changePercent": "-0.21"
+  },
+  "KO": {
+   "price": "62.90",
+   "change": "0.15",
+   "changePercent": "0.24"
+  },
+  "GLD": {
+   "price": "248.60",
+   "change": "1.20",
+   "changePercent": "0.49"
+  },
+  "SLV": {
+   "price": "27.85",
+   "change": "0.22",
+   "changePercent": "0.80"
+  },
+  "PPLT": {
+   "price": "94.10",
+   "change": "-0.45",
+   "changePercent": "-0.48"
+  },
+  "PALL": {
+   "price": "98.75",
+   "change": "0.60",
+   "changePercent": "0.61"
+  },
+  "CPER": {
+   "price": "29.40",
+   "change": "0.10",
+   "changePercent": "0.34"
+  },
+  "USO": {
+   "price": "71.35",
+   "change": "-0.55",
+   "changePercent": "-0.76"
+  },
+  "UNG": {
+   "price": "14.20",
+   "change": "0.30",
+   "changePercent": "2.16"
+  },
+  "CORN": {
+   "price": "18.65",
+   "change": "-0.05",
+   "changePercent": "-0.27"
+  },
+  "WEAT": {
+   "price": "5.55",
+   "change": "0.02",
+   "changePercent": "0.36"
+  },
+  "DBA": {
+   "price": "26.30",
+   "change": "0.08",
+   "changePercent": "0.31"
+  },
+  "SPY": {
+   "price": "601.50",
+   "change": "2.40",
+   "changePercent": "0.40"
+  },
+  "QQQ": {
+   "price": "519.20",
+   "change": "3.10",
+   "changePercent": "0.60"
+  },
+  "VOO": {
+   "price": "552.30",
+   "change": "2.20",
+   "changePercent": "0.40"
+  },
+  "VTI": {
+   "price": "288.75",
+   "change": "1.05",
+   "changePercent": "0.36"
+  },
+  "IWM": {
+   "price": "231.40",
+   "change": "-0.90",
+   "changePercent": "-0.39"
+  },
+  "DIA": {
+   "price": "438.60",
+   "change": "1.30",
+   "changePercent": "0.30"
+  },
+  "VEA": {
+   "price": "50.85",
+   "change": "0.12",
+   "changePercent": "0.24"
+  },
+  "VWO": {
+   "price": "45.20",
+   "change": "-0.18",
+   "changePercent": "-0.40"
+  },
+  "AGG": {
+   "price": "98.10",
+   "change": "0.06",
+   "changePercent": "0.06"
+  },
+  "XLK": {
+   "price": "235.90",
+   "change": "1.75",
+   "changePercent": "0.75"
+  },
+  "BTC": {
+   "price": "95000.00",
+   "change": "1250.00",
+   "changePercent": "1.33"
+  },
+  "ETH": {
+   "price": "3450.00",
+   "change": "-42.00",
+   "changePercent": "-1.20"
+  },
+  "BNB": {
+   "price": "640.00",
+   "change": "5.50",
+   "changePercent": "0.87"
+  },
+  "SOL": {
+   "price": "215.00",
+   "change": "4.80",
+   "changePercent": "2.28"
+  },
+  "XRP": {
+   "price": "2.35",
+   "change": "0.06",
+   "changePercent": "2.62"
+  },
+  "ADA": {
+   "price": "1.05",
+   "change": "-0.02",
+   "changePercent": "-1.87"
+  },
+  "DOGE": {
+   "price": "0.38",
+   "change": "0.01",
+   "changePercent": "2.70"
+  },
+  "TRX": {
+   "price": "0.27",
+   "change": "0.003",
+   "changePercent": "1.12"
+  },
+  "AVAX": {
+   "price": "42.50",
+   "change": "-0.90",
+   "changePercent": "-2.07"
+  },
+  "LINK": {
+   "price": "18.40",
+   "change": "0.35",
+   "changePercent": "1.94"
+  }
+ },
+ "news": [
+  {
+   "headline": "Stocks edge higher as investors weigh year-end outlook",
+   "source": "Snapshot",
+   "publishedAt": "2026-11-28T20:00:00Z",
+   "summary": "Major equity indexes finished the week modestly higher. Traders are weighing interest-rate expectations ahead of the holiday season.",
+   "url": "https://finnhub.io"
+  },
+  {
+   "headline": "Technology shares lead gains in thin holiday trading",
+   "source": "Snapshot",
+   "publishedAt": "2026-11-28T19:00:00Z",
+   "summary": "Large-cap technology names outperformed in a shortened session. Volumes were light across most exchanges.",
+   "url": "https://finnhub.io"
+  },
+  {
+   "headline": "Gold holds near recent highs amid steady safe-haven demand",
+   "source": "Snapshot",
+   "publishedAt": "2026-11-28T18:00:00Z",
+   "summary": "Precious metals were little changed as investors balanced currency moves with rate expectations.",
+   "url": "https://finnhub.io"
+  },
+  {
+   "headline": "Oil prices drift as traders track supply signals",
+   "source": "Snapshot",
+   "publishedAt": "2026-11-28T17:00:00Z",
+   "summary": "Crude futures traded in a narrow range. Market participants are watching inventory data and production commentary.",
+   "url": "https://finnhub.io"
+  },
+  {
+   "headline": "Bitcoin consolidates after volatile month",
+   "source": "Snapshot",
+   "publishedAt": "2026-11-28T16:00:00Z",
+   "summary": "Major cryptocurrencies moved sideways this week. Trading volumes remained below recent averages.",
+   "url": "https://finnhub.io"
+  },
+  {
+   "headline": "Treasury yields little changed ahead of economic data",
+   "source": "Snapshot",
+   "publishedAt": "2026-11-28T15:00:00Z",
+   "summary": "Government bond yields held steady as investors await the next round of inflation and jobs figures.",
+   "url": "https://finnhub.io"
+  },
+  {
+   "headline": "Small-cap stocks lag the broader market",
+   "source": "Snapshot",
+   "publishedAt": "2026-11-28T14:00:00Z",
+   "summary": "Smaller companies trailed large caps this week. Analysts point to financing costs as a continuing headwind.",
+   "url": "https://finnhub.io"
+  },
+  {
+   "headline": "Emerging market funds see mixed flows",
+   "source": "Snapshot",
+   "publishedAt": "2026-11-28T13:00:00Z",
+   "summary": "Fund trackers reported uneven inflows across emerging market ETFs. Currency swings contributed to the divergence.",
+   "url": "https://finnhub.io"
+  },
+  {
+   "headline": "Energy and materials sectors trade mixed",
+   "source": "Snapshot",
+   "publishedAt": "2026-11-28T12:00:00Z",
+   "summary": "Commodity-linked shares were split as natural gas rose and agricultural prices softened.",
+   "url": "https://finnhub.io"
+  },
+  {
+   "headline": "Investors look ahead to December central bank meetings",
+   "source": "Snapshot",
+   "publishedAt": "2026-11-28T11:00:00Z",
+   "summary": "Markets are positioning for upcoming policy decisions. Commentary from officials will be closely watched.",
+   "url": "https://finnhub.io"
+  }
+ ]
+}
