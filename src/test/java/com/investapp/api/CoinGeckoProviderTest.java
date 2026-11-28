@@ -1,0 +1,39 @@
+package com.investapp.api;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.investapp.model.*;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class CoinGeckoProviderTest {
+    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-11-29T10:00:00Z"), ZoneOffset.UTC);
+
+    @Test
+    void parsesTwoQuotes() throws IOException {
+        FakeFetcher f = new FakeFetcher().on("simple/price", "coingecko-price.json");
+        List<Asset> assets = List.of(Assets.bySymbol("BTC").orElseThrow(), Assets.bySymbol("ETH").orElseThrow());
+        List<Quote> q = new CoinGeckoProvider(f, CLOCK).getQuotes(AssetCategory.CRYPTO, assets);
+        assertEquals(2, q.size());
+        assertTrue(f.requested.get(0).contains("ids=bitcoin,ethereum"));
+        Quote btc = q.get(0);
+        assertEquals(new BigDecimal("67000.12"), btc.price());
+        assertEquals(new BigDecimal("1.50"), btc.changePercent());
+        // 67000.12 - 67000.12/1.015 = 990.15
+        assertEquals(new BigDecimal("990.15"), btc.change());
+        assertEquals(PriceSource.LIVE, btc.source());
+        assertEquals(CLOCK.instant(), btc.asOf());
+        assertTrue(q.get(1).change().signum() < 0);
+    }
+
+    @Test
+    void fetchFailureThrows() {
+        assertThrows(IOException.class, () -> new CoinGeckoProvider(new FakeFetcher(), CLOCK)
+                .getQuotes(AssetCategory.CRYPTO, List.of(Assets.bySymbol("BTC").orElseThrow())));
+    }
+}
