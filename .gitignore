@@ -4,3 +4,4 @@ config.properties
 *.iml
 .claude/settings.local.json
 ~$*.docx
+.superpowers/
