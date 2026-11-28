@@ -159,4 +159,79 @@ class MarketServiceTest {
         Asset aapl = Assets.of(AssetCategory.STOCK).get(0);
         assertEquals(PriceSource.SNAPSHOT, service.freshQuote(aapl).source());
     }
+
+    @Test
+    void listenerNotCalledOnCacheHit() {
+        List<Integer> seen = new ArrayList<>();
+        service.addListener((c, q) -> seen.add(q.size()));
+        service.quotes(AssetCategory.STOCK, false);
+        service.quotes(AssetCategory.STOCK, false);
+        assertEquals(1, seen.size());
+    }
+
+    @Test
+    void listenerCanCallQuotesWithoutRecursion() {
+        List<Integer> depth = new ArrayList<>();
+        service.addListener((c, q) -> {
+            depth.add(service.quotes(c, false).size());
+        });
+        assertEquals(10, service.quotes(AssetCategory.STOCK, false).size());
+        assertEquals(List.of(10), depth);
+        assertEquals(1, provider.calls);
+    }
+
+    @Test
+    void cachedDoesNotBlockDuringFetch() throws Exception {
+        java.util.concurrent.CountDownLatch entered = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        MarketDataProvider blocking = (cat, assets) -> {
+            entered.countDown();
+            try {
+                release.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return List.of();
+        };
+        MarketService svc = new MarketService(Map.of(AssetCategory.STOCK, blocking),
+                SnapshotStore.loadDefault(), clock);
+        Thread fetcher = new Thread(() -> svc.quotes(AssetCategory.STOCK, false));
+        fetcher.start();
+        try {
+            assertTrue(entered.await(5, java.util.concurrent.TimeUnit.SECONDS));
+            java.util.concurrent.CompletableFuture<Object> f =
+                    java.util.concurrent.CompletableFuture.supplyAsync(() -> svc.cached("AAPL"));
+            assertTrue(f.get(1, java.util.concurrent.TimeUnit.SECONDS).toString().length() > 0);
+        } finally {
+            release.countDown();
+            fetcher.join(5000);
+        }
+    }
+
+    @Test
+    void freshQuotePatchesCategoryCacheAndNotifies() {
+        service.quotes(AssetCategory.STOCK, false);
+        List<List<Quote>> lists = new ArrayList<>();
+        service.addListener((c, q) -> lists.add(q));
+        Asset aapl = Assets.of(AssetCategory.STOCK).get(0);
+        provider.fail = true;
+        Quote fresh = service.freshQuote(aapl);
+        assertEquals(PriceSource.SNAPSHOT, fresh.source());
+        assertEquals(1, lists.size());
+        assertEquals(fresh, lists.get(0).get(0));
+        assertEquals(10, lists.get(0).size());
+        int callsBefore = provider.calls;
+        List<Quote> again = service.quotes(AssetCategory.STOCK, false);
+        assertEquals(callsBefore, provider.calls);
+        assertEquals(fresh, again.get(0));
+        assertEquals(PriceSource.LIVE, again.get(1).source());
+    }
+
+    @Test
+    void freshQuoteWithoutCategoryEntryNotifiesSingleQuote() {
+        List<List<Quote>> lists = new ArrayList<>();
+        service.addListener((c, q) -> lists.add(q));
+        Quote q = service.freshQuote(Assets.of(AssetCategory.STOCK).get(0));
+        assertEquals(List.of(List.of(q)), lists);
+    }
 }

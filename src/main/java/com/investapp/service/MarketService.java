@@ -13,10 +13,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /** Quote source with a 60 s per-category cache, snapshot fallback and price observers. */
@@ -30,7 +30,8 @@ public class MarketService {
     private final SnapshotStore snapshot;
     private final Clock clock;
     private final Map<AssetCategory, CacheEntry> categoryCache = new EnumMap<>(AssetCategory.class);
-    private final Map<String, Quote> symbolCache = new HashMap<>();
+    private final Map<String, Quote> symbolCache = new ConcurrentHashMap<>();
+    private final Object lock = new Object();
     private final List<PriceListener> listeners = new CopyOnWriteArrayList<>();
 
     public MarketService(Map<AssetCategory, MarketDataProvider> providers, SnapshotStore snapshot, Clock clock) {
@@ -43,13 +44,14 @@ public class MarketService {
         listeners.add(listener);
     }
 
-    public synchronized List<Quote> quotes(AssetCategory category, boolean forceRefresh) {
-        Instant now = clock.instant();
-        CacheEntry entry = categoryCache.get(category);
+    public List<Quote> quotes(AssetCategory category, boolean forceRefresh) {
         List<Quote> result;
-        if (!forceRefresh && entry != null && Duration.between(entry.fetchedAt(), now).compareTo(TTL) < 0) {
-            result = entry.quotes();
-        } else {
+        synchronized (lock) {
+            Instant now = clock.instant();
+            CacheEntry entry = categoryCache.get(category);
+            if (!forceRefresh && entry != null && Duration.between(entry.fetchedAt(), now).compareTo(TTL) < 0) {
+                return entry.quotes();
+            }
             result = fetch(category);
             categoryCache.put(category, new CacheEntry(now, result));
             for (Quote q : result) {
@@ -60,24 +62,41 @@ public class MarketService {
         return result;
     }
 
-    public synchronized Quote freshQuote(Asset asset) {
+    public Quote freshQuote(Asset asset) {
         Quote quote = null;
-        MarketDataProvider provider = providers.get(asset.category());
-        if (provider != null) {
-            try {
-                quote = findFor(provider.getQuotes(asset.category(), List.of(asset)), asset);
-            } catch (IOException | RuntimeException e) {
-                // fall back to snapshot
+        List<Quote> toNotify;
+        synchronized (lock) {
+            MarketDataProvider provider = providers.get(asset.category());
+            if (provider != null) {
+                try {
+                    quote = findFor(provider.getQuotes(asset.category(), List.of(asset)), asset);
+                } catch (IOException | RuntimeException e) {
+                    // fall back to snapshot
+                }
+            }
+            if (quote == null) {
+                quote = snapshotQuote(asset);
+            }
+            symbolCache.put(asset.symbol(), quote);
+            CacheEntry entry = categoryCache.get(asset.category());
+            if (entry == null) {
+                toNotify = List.of(quote);
+            } else {
+                List<Quote> patched = new ArrayList<>(entry.quotes());
+                for (int i = 0; i < patched.size(); i++) {
+                    if (patched.get(i).asset().symbol().equals(asset.symbol())) {
+                        patched.set(i, quote);
+                    }
+                }
+                toNotify = List.copyOf(patched);
+                categoryCache.put(asset.category(), new CacheEntry(entry.fetchedAt(), toNotify));
             }
         }
-        if (quote == null) {
-            quote = snapshotQuote(asset);
-        }
-        symbolCache.put(asset.symbol(), quote);
+        notifyListeners(asset.category(), toNotify);
         return quote;
     }
 
-    public synchronized Optional<Quote> cached(String symbol) {
+    public Optional<Quote> cached(String symbol) {
         return Optional.ofNullable(symbolCache.get(symbol));
     }
 
