@@ -12,6 +12,9 @@
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <test.db.password></test.db.password>
+        <test.db.user>root</test.db.user>
+        <test.db.url>jdbc:mysql://localhost:3306/</test.db.url>
     </properties>
 
     <dependencies>
@@ -44,6 +47,13 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.2</version>
+                <configuration>
+                    <systemPropertyVariables>
+                        <test.db.password>${test.db.password}</test.db.password>
+                        <test.db.user>${test.db.user}</test.db.user>
+                        <test.db.url>${test.db.url}</test.db.url>
+                    </systemPropertyVariables>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

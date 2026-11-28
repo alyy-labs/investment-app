@@ -3,7 +3,7 @@ USE investapp;
 
 CREATE TABLE IF NOT EXISTS users (
     id            BIGINT AUTO_INCREMENT PRIMARY KEY,
-    username      VARCHAR(50)  NOT NULL UNIQUE,
+    username      VARCHAR(50) COLLATE utf8mb4_bin NOT NULL UNIQUE,
     full_name     VARCHAR(100),
     password_hash VARCHAR(255) NOT NULL,
     password_salt VARCHAR(64)  NOT NULL,
