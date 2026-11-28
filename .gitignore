@@ -1,0 +1,6 @@
+target/
+config.properties
+.idea/
+*.iml
+.claude/settings.local.json
+~$*.docx
