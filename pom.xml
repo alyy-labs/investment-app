@@ -15,6 +15,8 @@
         <test.db.password></test.db.password>
         <test.db.user>root</test.db.user>
         <test.db.url>jdbc:mysql://localhost:3306/</test.db.url>
+        <!-- default for ./mvnw exec:java; a -Dexec.mainClass on the command line still wins -->
+        <exec.mainClass>com.investapp.Main</exec.mainClass>
     </properties>
 
     <dependencies>
@@ -54,6 +56,11 @@
                         <test.db.url>${test.db.url}</test.db.url>
                     </systemPropertyVariables>
                 </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
