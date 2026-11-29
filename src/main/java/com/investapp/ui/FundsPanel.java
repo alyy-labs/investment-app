@@ -1,5 +1,6 @@
 package com.investapp.ui;
 
+import com.investapp.model.BalanceChange;
 import com.investapp.model.FundTransfer;
 import com.investapp.model.TransferType;
 import com.investapp.model.User;
@@ -7,6 +8,7 @@ import com.investapp.util.InputParser;
 import com.investapp.util.Money;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.math.BigDecimal;
@@ -24,11 +26,13 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableColumnModel;
 
-/** Funds tab: deposit or withdraw virtual cash, and the history of those transfers. */
+/** Funds tab: deposit or withdraw virtual cash, and the history of every balance change (transfers and trades). */
 public class FundsPanel extends JPanel {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
@@ -64,17 +68,17 @@ public class FundsPanel extends JPanel {
         reload();
     }
 
-    /** Re-reads the transfer history in the background. Call on the EDT. */
+    /** Re-reads the balance history (transfers and trades) in the background. Call on the EDT. */
     public void reload() {
         User user = ctx.currentUser();
         if (user == null) {
             return;
         }
         int seq = ++loadSeq;
-        new SwingWorker<List<FundTransfer>, Void>() {
+        new SwingWorker<List<BalanceChange>, Void>() {
             @Override
-            protected List<FundTransfer> doInBackground() {
-                return ctx.fundsService.history(user.id());
+            protected List<BalanceChange> doInBackground() {
+                return ctx.fundsService.balanceHistory(user.id());
             }
 
             @Override
@@ -95,10 +99,6 @@ public class FundsPanel extends JPanel {
 
     static String successText(TransferType type, BigDecimal amount) {
         return (type == TransferType.DEPOSIT ? "Deposited " : "Withdrew ") + Money.format(amount);
-    }
-
-    static String typeText(TransferType type) {
-        return type == TransferType.DEPOSIT ? "Deposit" : "Withdrawal";
     }
 
     static String dateText(LocalDateTime at) {
@@ -144,7 +144,7 @@ public class FundsPanel extends JPanel {
         TableColumnModel cols = table.getColumnModel();
         cols.getColumn(0).setPreferredWidth(160);
         cols.getColumn(1).setPreferredWidth(140);
-        cols.getColumn(2).setCellRenderer(Renderers.money());
+        cols.getColumn(2).setCellRenderer(new SignedAmountRenderer());
         cols.getColumn(3).setCellRenderer(Renderers.money());
         JScrollPane scroll = new JScrollPane(table);
         scroll.setBorder(Theme.line(1, 1, 1, 1));
@@ -182,6 +182,7 @@ public class FundsPanel extends JPanel {
                     return;
                 }
                 setBusy(false);
+                amount.requestFocusInWindow();
                 try {
                     FundTransfer t = get();
                     message.setForeground(Theme.MUTED);
@@ -209,14 +210,32 @@ public class FundsPanel extends JPanel {
         return String.format("#%06X", c.getRGB() & 0xFFFFFF);
     }
 
-    /** Read-only transfer rows, newest first. */
+    /**
+     * Signed money (+$360.00 / -$717.08), right-aligned, in plain TEXT: a buy is cash spent, not a loss, so the
+     * GAIN/LOSS colours stay reserved for P&L.
+     */
+    static final class SignedAmountRenderer extends DefaultTableCellRenderer {
+        SignedAmountRenderer() {
+            setHorizontalAlignment(SwingConstants.RIGHT);
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                boolean hasFocus, int row, int column) {
+            super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+            setText(value instanceof BigDecimal v ? Renderers.signedMoney(v) : "");
+            return this;
+        }
+    }
+
+    /** Read-only balance changes, newest first. */
     static final class HistoryTableModel extends AbstractTableModel {
         private static final String[] COLUMNS = {"Date", "Type", "Amount", "Balance after"};
-        private final List<FundTransfer> rows = new ArrayList<>();
+        private final List<BalanceChange> rows = new ArrayList<>();
 
-        void setRows(List<FundTransfer> transfers) {
+        void setRows(List<BalanceChange> changes) {
             rows.clear();
-            rows.addAll(transfers);
+            rows.addAll(changes);
             fireTableDataChanged();
         }
 
@@ -242,12 +261,12 @@ public class FundsPanel extends JPanel {
 
         @Override
         public Object getValueAt(int row, int column) {
-            FundTransfer t = rows.get(row);
+            BalanceChange c = rows.get(row);
             return switch (column) {
-                case 0 -> dateText(t.createdAt());
-                case 1 -> typeText(t.type());
-                case 2 -> t.amount();
-                default -> t.balanceAfter();
+                case 0 -> dateText(c.at());
+                case 1 -> c.description();
+                case 2 -> c.amount();
+                default -> c.balanceAfter();
             };
         }
     }

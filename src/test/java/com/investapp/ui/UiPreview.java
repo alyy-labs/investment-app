@@ -385,6 +385,13 @@ public final class UiPreview {
 
         onEdt(() -> tabs.setSelectedIndex(2));
         Thread.sleep(1000);
+        onEdt(() -> {
+            JTable h = (JTable) find(mf, "historyTable");
+            for (int r = 0; r < h.getRowCount(); r++) {
+                System.out.println("  funds history " + h.getValueAt(r, 0) + " | " + h.getValueAt(r, 1) + " | "
+                        + h.getValueAt(r, 2) + " | " + h.getValueAt(r, 3));
+            }
+        });
         shoot(mf, "task12-funds");
         onEdt(() -> {
             text(mf, "amount").setText("999999");
