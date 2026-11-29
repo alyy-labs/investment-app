@@ -49,7 +49,6 @@ public class NewsPanel extends JPanel {
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
     private final AppContext ctx;
-    private final MainFrame frame;
     private final DefaultListModel<NewsItem> model = new DefaultListModel<>();
     private final JList<NewsItem> list = new JList<>(model) {
         @Override
@@ -62,10 +61,9 @@ public class NewsPanel extends JPanel {
     private final JButton refresh = new JButton("Refresh");
     private boolean loaded;
 
-    public NewsPanel(AppContext ctx, MainFrame frame) {
+    public NewsPanel(AppContext ctx) {
         super(new BorderLayout(0, Theme.GAP / 2));
         this.ctx = ctx;
-        this.frame = frame;
         setName("news");
         setBorder(BorderFactory.createEmptyBorder(Theme.GAP, 0, Theme.GAP, 0));
         list.setName("newsList");
@@ -119,8 +117,8 @@ public class NewsPanel extends JPanel {
             list.ensureIndexIsVisible(0);
         }
         if (result.source() == PriceSource.SNAPSHOT) {
+            // Only this note says so: the window's status bar is about prices, which may well be live.
             note.setText(StatusBar.snapshotText(ctx.marketService.snapshotTakenOn()));
-            frame.showSnapshot(ctx.marketService.snapshotTakenOn());
         } else if (result.items().isEmpty()) {
             note.setText("No headlines right now.");
         } else {

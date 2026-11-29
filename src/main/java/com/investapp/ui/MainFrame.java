@@ -58,7 +58,7 @@ public class MainFrame extends JFrame {
         setTab(0, marketPanel);
         setTab(1, holdingsPanel);
         setTab(2, fundsPanel);
-        newsPanel = new NewsPanel(ctx, this);
+        newsPanel = new NewsPanel(ctx);
         setTab(3, newsPanel);
         // Headlines are fetched the first time the News tab is opened, not at login.
         tabs.addChangeListener(e -> {

@@ -204,41 +204,6 @@
   },
   "news": [
     {
-      "headline": "Brazil police arrest former Banco Master CEO, sources say - Reuters",
-      "source": "Reuters",
-      "publishedAt": "2026-11-29T01:06:00Z",
-      "summary": "Brazil police arrest former Banco Master CEO, sources say  Reuters",
-      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQTGpuamo3SW5sUWdGT3lmMndWbDlaaDRTazVhbF9ZcGh3MUc4b0h2dnpqMWV3U0RySklGdkptQ25yRC1zcDhpT2V0UGxaQmU5SGd2SVc1T0FsWWZxUjZhNTZZMU04NXo5UVhLWi1YUkVkTTZIRUhya1VKcC1wOTJpb19RRlhPX3dfaXdySVJOdkt0aHlDcEhuWloxckZrLXdISDktVjN0WFZMamxNOGc?oc=5"
-    },
-    {
-      "headline": "Iran used Starlink in attacks on US forces, Washington Post reports - Reuters",
-      "source": "Reuters",
-      "publishedAt": "2026-11-28T23:27:00Z",
-      "summary": "Iran used Starlink in attacks on US forces, Washington Post reports  Reuters",
-      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNSWhOWHdINlBUX094WDdOdUVpSTF6LXEyUW5aZGt6bUtSMktOUlBzZWZQWjU1RHFLc0llSDlIMlV0WWhseVN1bnExQlROaUtFTndaUTAzenN0cFRTM0tyNW56aC1sTFAtQm5hb0RzZFFlOXBpcjh5dnlrcXQ1cTlOa2pLcklEd0JJX0dSZVlUakRYR1FvRUREUjhLekVtUEZYX3JXZHVvVEJkMWhyeHJZUDhPM1ExVzg2NkZj?oc=5"
-    },
-    {
-      "headline": "Saudi Arabia intercepts missiles as Houthis claim attacks on Riyadh airport, energy sites - Reuters",
-      "source": "Reuters",
-      "publishedAt": "2026-11-28T22:43:55Z",
-      "summary": "Saudi Arabia intercepts missiles as Houthis claim attacks on Riyadh airport, energy sites  Reuters",
-      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNdFJJZFV6OVpvVUVSUTJKRkYySFFhV3VQU3FsNGtBQVF3NG5LMUlfS0VPMXl1d2U1eU9uN1lMclhvVlozWjl1bkNiY3UxQ1ZOT2l0ZzJMS1pEOWFUay1jbEdOUFdVaWZFSFZCTkFYd20yMVRSdDZMZVpXcXRDYkpLaFhqZGoyMHhyUHB3Q0FQOS1qeTYxSzU0M1ZqNlBNREhJSzNUQVA2UUZPWU1OWmRyeG5VNFdCLVJkN0dhbG9JTEZXR0lYV29Zd253?oc=5"
-    },
-    {
-      "headline": "At risk of losing power, Netanyahu makes unity appeal to rival Eisenkot - Reuters",
-      "source": "Reuters",
-      "publishedAt": "2026-11-28T22:35:16Z",
-      "summary": "At risk of losing power, Netanyahu makes unity appeal to rival Eisenkot  Reuters",
-      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNNldPM3Z2QVFKbkFuXzFyT29KandURVRPMzFEYXkyWkRaNWxXRTlXRGpsOTBsc3JOTXQ3WWtIcnhBSHM4bkRUVHBfMWFzVERwQUFBWHZ4MWFrME5IekZtMWpndXZZTERLYmc3NDY3LUx0Njh6Q3oyTHZRS0RTMUpLc0dyQm9DQUZfZG4yU0RVdkhuLTloeXpoODZqdXNWc0tMRTFMdlZLdzNTa2FZSktpd2RsbFJxZWJnWnR6Z3ZHbzZZRmc?oc=5"
-    },
-    {
-      "headline": "UN rapporteur Albanese arrives in Mexico after Costa Rica barred her entry - Reuters",
-      "source": "Reuters",
-      "publishedAt": "2026-11-28T20:31:27Z",
-      "summary": "UN rapporteur Albanese arrives in Mexico after Costa Rica barred her entry  Reuters",
-      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNOEc2MTE4aHNhMGczT0FVRUtLLWRQYU5PMGJLeHJaRXM4c1B3emJqS0c5Y1VfQXlwZ2haOV92dl9sbEF3bTRRWXN4dWJjUkpOcUl2QXA4TXN6Vm01T0s1aTFYSVU2N05YZU1mZ0xSRjVTUkR2X2stYkFoY3F5bmd0NTNTemVRZFAxOHIwY1FVYWpsY21IMHpLdGd2UDFvS0FNVDdHaklDT3JSYWdzTkFhWURvNnpJdTh0T3lJTWxjOA?oc=5"
-    },
-    {
       "headline": "Iran rial hits record low near 3 million per dollar as inflation, sanctions bite - Reuters",
       "source": "Reuters",
       "publishedAt": "2026-11-28T19:34:42Z",
@@ -246,32 +211,67 @@
       "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOVlV3UUQ5MlRjNWZ3b0VrRGVEa05LYXA4NEtwUjMyMTZlZlVLdWZtZWpkdUViLWNvem9QZU5kN2JuNnhwWHhCNmVuRU1xcllPV2FqZGlhbVRwVHItZ1BsMkNZR25FMXFnVXFrR1hVS0hVLUw4c3lleFp1NlM4RU5lTHRoUldFVE4zbllNbmtadFhuOEJ0ZmwxR09ob3pmY0VOWWF0MTYzdTNFUDB0Ml9HSXhDUllEd0g2c0hr?oc=5"
     },
     {
-      "headline": "Iran urges Iraq to reject US interference in cross-border trade - Reuters",
+      "headline": "Argentina's bid to stop UK oil activity near Falklands rejected by international court - Reuters",
       "source": "Reuters",
-      "publishedAt": "2026-11-28T19:33:26Z",
-      "summary": "Iran urges Iraq to reject US interference in cross-border trade  Reuters",
-      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQRE1NMHRUbmFQa3FDWHFrSEZ0X3N6cldaeS1XU0lJaHV4c2prYnZqaTJicnpxZkNHbHdXWXFjUG9GTkRFYjdjTG9ENTNuX253QUZRSXNFN3l0SjZUZlhLTm8xSmJIVWhSM1h0anhNcERKbllCalhvWkZYREpZQ0VrbjZybkpDTkpkSWtEQ3B2V0RHMDA3TjB6MmQtMnc1OFVhV1cyMHdpVzhwN3Blc2RYSg?oc=5"
+      "publishedAt": "2026-11-28T12:23:00Z",
+      "summary": "Argentina's bid to stop UK oil activity near Falklands rejected by international court  Reuters",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNc3hjQTNoX2pxajBibUllQTZYdlRMUE5YUWt6bUpZZGxEOHdWRGxQcUV2cWJENHhzNVJUWmlWZWI2NHlJMG55SkZkaGl1c1hVbHhubHBsRkxlMWxHblJqdERKUHlxTTlJMmVOR0lhYzU5OHQweF9HMkp4a0s2R2tjUTR1bUZvRFl2djFINVIwd2hTRUdqdmRTUGZPOWpLdTVFMm4zS0RqaVo3U2xWN1YzSDg4TVgwLW92Y19tdVBhTW9tQQ?oc=5"
     },
     {
-      "headline": "Eight countries urge Palestinian Authority to hold elections by early 2027 - Reuters",
+      "headline": "Weather, supply uncertainties may accelerate India inflation, report says - Reuters",
       "source": "Reuters",
-      "publishedAt": "2026-11-28T19:30:30Z",
-      "summary": "Eight countries urge Palestinian Authority to hold elections by early 2027  Reuters",
-      "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQdW5WWDBYMTVYNE5hYUdseDZ5U09jbmFVd2JUMFhHbXdKeGpnR0RwMWNidG83MEg2dkpWc1p1T25nVzdDQnNCNUc2TGFsUlh3STB0dDJfdU1KU1M2MnhfQlpKMUhPVXZKQUVsWEoxRnJRUkVNRnRhSUJFTEU4Z01ET0ljWGFvb3JVVlFUcjJGVURaNW5TWkRhc2ZLTS1RNFY1OGMxXzVyWEI5NkJYaWQ5TnRlZUtYWUtXMUxlaWRFZ1lDUjlL?oc=5"
+      "publishedAt": "2026-11-28T09:05:43Z",
+      "summary": "Weather, supply uncertainties may accelerate India inflation, report says  Reuters",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQQnFCVFNaUTFCYVRvQ2t2Wi1oeG1zUWdkQnpqT1R1MG1sQy10cHZ6SmpycF9tSG05dV9fV2EtbUJrR1lhUEtYVWt1N0lzWnFSdlYwdVRpTFNPXzJVQjhHc2c4S1ZnN004UE9ydk05VjFxUDZVT2h0UWxEdXZtamxqSlkwS0hJdTFkTHRaaFhJYXBoMmZldHBuUmNaYjJSQkhiYTZPVlZqWVE5VWdDdFVoX1RhRjBRYnpLa2l3?oc=5"
     },
     {
-      "headline": "Turnout down sharply at largely peaceful marches across France - Reuters",
-      "source": "Reuters",
-      "publishedAt": "2026-11-28T18:50:53Z",
-      "summary": "Turnout down sharply at largely peaceful marches across France  Reuters",
-      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNNHZ0cXB1X2pldzlTQS1zX3BkMkM0V1hheTcxSHd6dnhzOEdxMG9OQXlWREl5dXY5cjRGLWVqZUxzS0hZWkRRUFdOU0t0U3JGdmpFSy1sQWNhaVplcDhqZk5MYkhaTHlSSEI1NENYNVNDZm1rWVduR0dBcm1EcV9PMWNkSkZiZVFCYi1BcEFnSjJ1ZzZELWZXc085U2p0UjV6WWgw?oc=5"
+      "headline": "Jensen Huang's return did little to ease AI jitters. We used the weakness to buy",
+      "source": "CNBC",
+      "publishedAt": "2026-11-27T18:46:20Z",
+      "summary": "Jensen Huang's return sparked a fleeting AI rally, but persistent market volatility gave us another opportunity to put cash to work.",
+      "url": "https://www.cnbc.com/investingclub/2026/11/27/jensen-huangs-return-did-little-to-ease-ai-jitters-we-bought-on-weakness.html"
     },
     {
-      "headline": "Indian police disperse protest outside Meta offices with water cannon - Reuters",
-      "source": "Reuters",
-      "publishedAt": "2026-11-28T18:49:20Z",
-      "summary": "Indian police disperse protest outside Meta offices with water cannon  Reuters",
-      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPT1FMamFEdzdHVi1acTN1REVHV0NBNmwtTENMZm5rRmdPZHU5ekxQWDBldzZyVHdlRmVtMXEyY1RoWjRrWVRmQ3ZDTzRFeExQWVJ2WFZ4SEU2TDI5NWhrUTlmYXZHQTB3YVZtSlVOdzQ2Mko0VEdHZHlFa1JNYnlobG9EZTJpYUFabjhNd1M3V2lPOVNrSGF1RWxpOHVtR2QwT01TSmxycVQ4ZVFvM0ttVHVBQUt0ejJz?oc=5"
+      "headline": "Top 10 things to watch in the stock market on Black Friday",
+      "source": "CNBC",
+      "publishedAt": "2026-11-27T14:28:36Z",
+      "summary": "Stocks are on pace for a record Black Friday as Anthropic tries to regain its IPO price.",
+      "url": "https://www.cnbc.com/investingclub/2026/11/27/top-10-things-to-watch-in-the-stock-market-on-black-friday.html"
+    },
+    {
+      "headline": "MSMEs account for 31% of India’s GDP; RBI plans stronger credit infrastructure",
+      "source": "Bloomberg",
+      "publishedAt": "2026-11-27T11:23:47Z",
+      "summary": "Micro, small and medium enterprises play a significant role in India’s economy, manufacturing, merchandise exports and employment generation.",
+      "url": "https://www.bloomberg.com/news/articles/2026-11-27/india-s-rbi-to-help-small-firms-grow-globally-malhotra-says"
+    },
+    {
+      "headline": "Inflation has shoppers hunting for value. That bodes well for Black Friday",
+      "source": "CNBC",
+      "publishedAt": "2026-11-27T11:00:01Z",
+      "summary": "Even as consumers face macroeconomic headwinds, retailers are expecting robust holiday spending through Black Friday and beyond.",
+      "url": "https://www.cnbc.com/2026/11/27/black-friday-2026-inflation-value-deals.html"
+    },
+    {
+      "headline": "India’s salary review to exacerbate fiscal strains, analysts say",
+      "source": "Bloomberg",
+      "publishedAt": "2026-11-27T07:54:47Z",
+      "summary": "JPMorgan Chase estimates the 8th Pay Commission will cost around ₹2.5 lakh crore in Year 1. Motilal Oswal puts it at ₹2.4–2.8 lakh crore, about 0.5%–0.6% of GDP",
+      "url": "https://www.bloomberg.com/news/articles/2026-11-27/india-s-salary-review-to-exacerbate-fiscal-strains-analysts-say"
+    },
+    {
+      "headline": "Tata Steel-Apollo deal tests power of minority investors",
+      "source": "Bloomberg",
+      "publishedAt": "2026-11-27T04:23:04Z",
+      "summary": "Founders owned just under 42% of non-state-owned companies at the end of September, while institutional investors held less than 35%",
+      "url": "https://www.bloomberg.com/news/articles/2026-11-27/tata-steel-apollo-deal-tests-power-of-india-s-minority-investors"
+    },
+    {
+      "headline": "Mahanadi Coalfields set for Mumbai debut after ₹8,981 crore IPO",
+      "source": "Bloomberg",
+      "publishedAt": "2026-11-27T03:42:51Z",
+      "summary": "Mahanadi Coalfields Ltd., a unit of state-owned Coal India Ltd., is set to start trading Friday after its initial public offering in the first listing since India’s market regulator barred publishing so-called gray-market prices for IPO shares.",
+      "url": "https://www.bloomberg.com/news/articles/2026-11-27/mahanadi-coalfields-set-for-mumbai-debut-after-969-million-ipo"
     }
   ]
 }

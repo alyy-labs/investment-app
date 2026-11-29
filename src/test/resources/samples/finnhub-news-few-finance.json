@@ -1,0 +1,79 @@
+[
+ {
+  "category": "general",
+  "datetime": 1764360060,
+  "headline": "Markets rally on rate hopes",
+  "id": 1,
+  "image": "",
+  "related": "",
+  "source": "Reuters",
+  "summary": "Stocks rose broadly.",
+  "url": "https://example.com/1"
+ },
+ {
+  "category": "general",
+  "datetime": 1764360120,
+  "headline": "Netanyahu makes unity appeal to rival",
+  "id": 2,
+  "image": "",
+  "related": "",
+  "source": "Reuters",
+  "summary": "Israeli politics.",
+  "url": "https://example.com/2"
+ },
+ {
+  "category": "general",
+  "datetime": 1764360180,
+  "headline": "Gold edges higher",
+  "id": 3,
+  "image": "",
+  "related": "",
+  "source": "Reuters",
+  "summary": "Safe-haven demand.",
+  "url": "https://example.com/3"
+ },
+ {
+  "category": "general",
+  "datetime": 1764360240,
+  "headline": "Turnout down at marches across France",
+  "id": 4,
+  "image": "",
+  "related": "",
+  "source": "Reuters",
+  "summary": "Protests were peaceful.",
+  "url": "https://example.com/4"
+ },
+ {
+  "category": "general",
+  "datetime": 1764360300,
+  "headline": "Storm hits coastal towns",
+  "id": 5,
+  "image": "",
+  "related": "",
+  "source": "Reuters",
+  "summary": "Thousands without power.",
+  "url": "https://example.com/5"
+ },
+ {
+  "category": "general",
+  "datetime": 1764360360,
+  "headline": "Tariffs weigh on exporters",
+  "id": 6,
+  "image": "",
+  "related": "",
+  "source": "Reuters",
+  "summary": "Trade tension rises.",
+  "url": "https://example.com/6"
+ },
+ {
+  "category": "general",
+  "datetime": 1764360420,
+  "headline": "Fedora 45 released",
+  "id": 7,
+  "image": "",
+  "related": "",
+  "source": "Reuters",
+  "summary": "Linux update.",
+  "url": "https://example.com/7"
+ }
+]

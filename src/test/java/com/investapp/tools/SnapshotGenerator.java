@@ -24,7 +24,11 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * Dev-only tool (test scope, never shipped) that refreshes src/main/resources/snapshot.json from live data, so the
@@ -35,6 +39,8 @@ import java.util.List;
  * ./mvnw -q test-compile exec:java -Dexec.mainClass=com.investapp.tools.SnapshotGenerator -Dexec.classpathScope=test
  * </pre>
  *
+ * Add {@code -Dexec.args=--news-only} to refresh only the headlines and keep the prices and their date.
+ *
  * Output never includes the API key: failures print only the exception's own message, not its cause.
  */
 public final class SnapshotGenerator {
@@ -44,7 +50,8 @@ public final class SnapshotGenerator {
     private SnapshotGenerator() {}
 
     public static void main(String[] args) throws IOException {
-        Path out = args.length > 0 ? Path.of(args[0]) : SNAPSHOT;
+        boolean newsOnly = List.of(args).contains("--news-only");
+        Path out = List.of(args).stream().filter(x -> !x.startsWith("--")).findFirst().map(Path::of).orElse(SNAPSHOT);
         AppConfig config = AppConfig.load(Path.of("config.properties"));
         HttpFetcher http = new JdkHttpFetcher();
         Clock clock = Clock.systemDefaultZone();
@@ -57,7 +64,7 @@ public final class SnapshotGenerator {
         JsonObject quotes = new JsonObject();
         int live = 0;
         List<String> kept = new ArrayList<>();
-        for (AssetCategory category : AssetCategory.values()) {
+        for (AssetCategory category : newsOnly ? new AssetCategory[0] : AssetCategory.values()) {
             List<Asset> assets = Assets.of(category);
             List<Quote> fetched = List.of();
             try {
@@ -81,32 +88,80 @@ public final class SnapshotGenerator {
         }
 
         JsonArray news = old.getAsJsonArray("news");
-        try {
-            List<NewsItem> items = new FinnhubNewsProvider(http, config.finnhubKey()).latest();
-            List<NewsItem> chosen = new ArrayList<>();
-            // Items with a summary first; fill up with the rest only if needed.
-            items.stream().filter(n -> !n.summary().isBlank() && !n.headline().isBlank()).forEach(chosen::add);
-            items.stream().filter(n -> n.summary().isBlank() && !n.headline().isBlank()).forEach(chosen::add);
-            if (chosen.size() >= NEWS_ITEMS) {
-                news = new JsonArray();
-                for (NewsItem n : chosen.subList(0, NEWS_ITEMS)) {
-                    news.add(entry(n));
-                }
-            } else {
-                System.out.println("news: only " + chosen.size() + " live items, keeping old news");
+        List<NewsItem> chosen = chooseNews(new FinnhubNewsProvider(http, config.finnhubKey()));
+        if (chosen.size() >= NEWS_ITEMS) {
+            news = new JsonArray();
+            for (NewsItem n : chosen) {
+                news.add(entry(n));
             }
-        } catch (IOException | RuntimeException e) {
-            System.out.println("news: live call failed (" + e.getMessage() + "), keeping old news");
+        } else {
+            System.out.println("news: only " + chosen.size() + " live items, keeping old news");
         }
 
         JsonObject root = new JsonObject();
-        root.addProperty("takenOn", LocalDate.now(clock).toString());
-        root.add("quotes", quotes);
+        // --news-only keeps the existing prices and their date; otherwise both are replaced.
+        root.addProperty("takenOn", newsOnly ? old.get("takenOn").getAsString() : LocalDate.now(clock).toString());
+        root.add("quotes", newsOnly ? oldQuotes : quotes);
         root.add("news", news);
         Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
         Files.writeString(out, gson.toJson(root) + System.lineSeparator(), StandardCharsets.UTF_8);
         System.out.println("wrote " + out + ": " + live + " live quotes, kept " + kept.size() + " old "
                 + kept + ", " + news.size() + " news items");
+    }
+
+    /**
+     * Ten finance headlines (the same filter the app uses), newest first. If the general feed has fewer than ten,
+     * the forex, crypto and merger feeds are added; if still short, the general feed tops it up unfiltered. Stories
+     * with a summary of their own come before ones whose summary only repeats the headline.
+     */
+    private static List<NewsItem> chooseNews(FinnhubNewsProvider provider) {
+        Map<String, NewsItem> finance = new LinkedHashMap<>();
+        List<NewsItem> general = List.of();
+        for (String category : List.of("general", "forex", "crypto", "merger")) {
+            if (finance.size() >= NEWS_ITEMS && !category.equals("general")) {
+                break;
+            }
+            try {
+                List<NewsItem> items = provider.fetch(category);
+                if (category.equals("general")) {
+                    general = items;
+                }
+                long before = finance.size();
+                items.stream().filter(n -> !n.headline().isBlank()).filter(FinnhubNewsProvider::isFinance)
+                        .forEach(n -> finance.putIfAbsent(n.headline().strip(), n));
+                System.out.println("news " + category + ": " + items.size() + " items, "
+                        + (finance.size() - before) + " new finance items");
+            } catch (IOException | RuntimeException e) {
+                System.out.println("news " + category + ": live call failed (" + e.getMessage() + ")");
+            }
+        }
+        List<NewsItem> pool = new ArrayList<>(finance.values());
+        for (NewsItem n : general) {
+            if (pool.size() >= NEWS_ITEMS) {
+                break;
+            }
+            if (!n.headline().isBlank() && !finance.containsKey(n.headline().strip())) {
+                pool.add(n); // not enough finance stories: top up from the general feed
+            }
+        }
+        Comparator<NewsItem> ownSummaryFirst = Comparator.comparing(n -> repeatsHeadline(n) ? 1 : 0);
+        List<NewsItem> chosen = pool.stream()
+                .sorted(ownSummaryFirst.thenComparing(NewsItem::publishedAt, Comparator.reverseOrder()))
+                .limit(NEWS_ITEMS)
+                .sorted(Comparator.comparing(NewsItem::publishedAt).reversed())
+                .toList();
+        System.out.println("news: chose " + chosen.size() + " (" + chosen.stream()
+                .filter(FinnhubNewsProvider::isFinance).count() + " finance, " + chosen.stream()
+                .filter(n -> !repeatsHeadline(n)).count() + " with their own summary)");
+        return chosen;
+    }
+
+    private static boolean repeatsHeadline(NewsItem n) {
+        return letters(n.summary()).isEmpty() || letters(n.summary()).equals(letters(n.headline()));
+    }
+
+    private static String letters(String s) {
+        return s.replaceAll("[^\\p{L}\\p{N}]", "").toLowerCase(Locale.ROOT);
     }
 
     private static JsonObject entry(Quote q) {

@@ -114,7 +114,9 @@ To refresh it from live data (a developer tool in the test sources, not part of 
 ```
 
 It reads `config.properties`, calls the same Finnhub and CoinGecko providers the app uses, and rewrites
-`snapshot.json` with today's date. An asset or the news list that can't be fetched keeps its previous entry. Run
+`snapshot.json` with today's date. An asset or the news list that can't be fetched keeps its previous entry.
+Headlines go through the same finance filter as the News tab (falling back to Finnhub's forex, crypto and merger
+feeds when the general feed has fewer than ten). Add `-Dexec.args=--news-only` to refresh only the headlines. Run
 `./mvnw test` afterwards (`SnapshotStoreTest` checks that all 40 assets are present), then rebuild the jar.
 
 ## Project structure and team
