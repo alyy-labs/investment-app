@@ -1,0 +1,65 @@
+@startuml class-dao
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 16
+skinparam dpi 110
+title Class Diagram - dao package (and the services that use it)
+left to right direction
+hide empty members
+skinparam classAttributeIconSize 0
+
+class AuthService
+class TradingService
+class FundsService
+class PortfolioService
+package "dao" {
+  interface UserDao {
+    +findByUsername(name): Optional<UserRecord>
+    +findById(id): Optional<User>
+    +insert(username, fullName, hash, salt): User
+  }
+  interface AccountStore {
+    +withLockedAccount(userId, work): T
+  }
+  interface AccountWork<T> {
+    +run(account): T
+  }
+  interface LockedAccount {
+    +balance(): BigDecimal
+    +ownedQuantity(symbol): BigDecimal
+    +setBalance(balance)
+    +insertTrade(draft): Trade
+    +insertTransfer(draft): FundTransfer
+  }
+  interface HistoryDao {
+    +tradesFor(userId): List<Trade>
+    +transfersFor(userId): List<FundTransfer>
+  }
+  class JdbcUserDao
+  class JdbcAccountStore
+  class JdbcHistoryDao
+  class Database {
+    +connect(): Connection
+  }
+  class UserRecord <<record>> {
+    user
+    passwordHash
+    passwordSalt
+  }
+}
+AuthService --> UserDao
+TradingService --> AccountStore
+FundsService --> AccountStore
+FundsService --> HistoryDao
+PortfolioService --> HistoryDao
+AccountStore ..> AccountWork : runs
+AccountWork ..> LockedAccount
+JdbcUserDao ..|> UserDao
+JdbcAccountStore ..|> AccountStore
+JdbcHistoryDao ..|> HistoryDao
+JdbcUserDao --> Database
+JdbcAccountStore --> Database
+JdbcHistoryDao --> Database
+UserDao ..> UserRecord
+@enduml

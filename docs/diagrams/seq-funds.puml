@@ -2,24 +2,24 @@
 !pragma layout smetana
 skinparam monochrome true
 skinparam shadowing false
-skinparam defaultFontSize 12
+skinparam defaultFontSize 16
 skinparam dpi 110
 title Sequence - Deposit and Withdraw
 actor User
 participant FundsPanel
 participant FundsService
-participant JdbcAccountStore as Store
+participant Store
 database MySQL
-participant MainFrame
+participant "MainFrame" as MF
 
 group Deposit
   User -> FundsPanel : amount, click Deposit
   FundsPanel -> FundsService : deposit(userId, amount)
   FundsService -> FundsService : validate 0 < amount <= 1,000,000
-  FundsService -> Store : withLockedAccount(userId, work)
+  FundsService -> Store : withLockedAccount()
   Store -> MySQL : BEGIN
-  Store -> MySQL : SELECT balance FROM users WHERE id = ? FOR UPDATE
-  Store -> FundsService : work.run(LockedAccount)
+  Store -> MySQL : SELECT balance ... FOR UPDATE
+  Store -> FundsService : run(account)
   FundsService -> Store : setBalance(balance + amount)
   Store -> MySQL : UPDATE users SET balance = ?
   FundsService -> Store : insertTransfer(DEPOSIT)
@@ -27,21 +27,21 @@ group Deposit
   Store -> MySQL : COMMIT
   Store --> FundsService : FundTransfer
   FundsService --> FundsPanel : FundTransfer
-  FundsPanel -> MainFrame : refreshBalance()
+  FundsPanel -> MF : refreshBalance()
 end
 
 group Withdraw
   User -> FundsPanel : amount, click Withdraw
   FundsPanel -> FundsService : withdraw(userId, amount)
   FundsService -> FundsService : validate amount > 0
-  FundsService -> Store : withLockedAccount(userId, work)
+  FundsService -> Store : withLockedAccount()
   Store -> MySQL : BEGIN
-  Store -> MySQL : SELECT balance FROM users WHERE id = ? FOR UPDATE
-  Store -> FundsService : work.run(LockedAccount)
+  Store -> MySQL : SELECT balance ... FOR UPDATE
+  Store -> FundsService : run(account)
   alt amount > balance
-    FundsService --> Store : ValidationException("Insufficient balance")
+    FundsService --> Store : no funds
     Store -> MySQL : ROLLBACK
-    Store --> FundsPanel : ValidationException
+    Store --> FundsPanel : error
     FundsPanel --> User : show error
   else enough funds
     FundsService -> Store : setBalance(balance - amount)
@@ -51,7 +51,7 @@ group Withdraw
     Store -> MySQL : COMMIT
     Store --> FundsService : FundTransfer
     FundsService --> FundsPanel : FundTransfer
-    FundsPanel -> MainFrame : refreshBalance()
+    FundsPanel -> MF : refreshBalance()
   end
 end
 @enduml

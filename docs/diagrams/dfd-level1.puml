@@ -2,7 +2,7 @@
 !pragma layout smetana
 skinparam monochrome true
 skinparam shadowing false
-skinparam defaultFontSize 13
+skinparam defaultFontSize 16
 skinparam dpi 110
 title Data Flow Diagram - Level 1
 skinparam rectangle {
@@ -23,36 +23,36 @@ database "D1  users" as D1
 database "D2  transactions" as D2
 database "D3  fund_transfers" as D3
 
-U --> P1 : username, name, password
-P1 --> U : login result / user profile
-P1 --> D1 : new user (hash, salt)
+U --> P1 : credentials
+P1 --> U : profile / result
+P1 --> D1 : new user
 D1 --> P1 : user record
 
-U --> P2 : category / refresh request
-P2 --> U : quotes (live or snapshot)
+U --> P2 : category request
+P2 --> U : quotes
 API --> P2 : price data
 P2 --> API : quote request
 
-U --> P3 : asset, quantity, confirm
-P3 --> U : trade receipt / error
+U --> P3 : order
+P3 --> U : receipt / error
 P2 --> P3 : fresh quote
-D1 <--> P3 : read and update balance
+D1 <--> P3 : balance
 P3 --> D2 : BUY / SELL record
 D2 --> P3 : owned quantity
 
-U --> P4 : deposit / withdraw amount
-P4 --> U : new balance, balance history
-D1 <--> P4 : read and update balance
+U --> P4 : amount
+P4 --> U : balance, history
+D1 <--> P4 : balance
 P4 --> D3 : transfer record
 D3 --> P4 : transfers
-D2 --> P4 : trades (balance history)
+D2 --> P4 : trades
 
-U --> P5 : view holdings request
-P5 --> U : holdings, value, P&L
+U --> P5 : request
+P5 --> U : holdings, P&L
 D2 --> P5 : trade history
 P2 --> P5 : current quotes
 
-U --> P6 : news request
-P6 --> U : finance headlines
+U --> P6 : request
+P6 --> U : headlines
 NAPI --> P6 : news items
 @enduml

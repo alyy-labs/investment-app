@@ -2,50 +2,51 @@
 !pragma layout smetana
 skinparam monochrome true
 skinparam shadowing false
-skinparam defaultFontSize 12
+skinparam defaultFontSize 16
 skinparam dpi 110
 title Activity - Buy / Sell flow
+|User / UI|
 start
-:User opens asset and enters quantity;
-if (Quantity parses and is > 0?) then (no)
+:Enter quantity;
+if (Valid and > 0?) then (no)
   :Show input error;
   stop
 endif
-:Get fresh price\n(live, or snapshot if API fails);
-:Ask user to confirm order;
+:Get fresh price\n(live or snapshot);
+:Confirm order?;
 if (Confirmed?) then (no)
-  :Cancel, nothing changes;
   stop
 endif
-if (Order total >= $0.01?) then (no)
-  :Show "total must be at least $0.01";
+|Service / DB|
+if (Total >= $0.01?) then (no)
+  :Reject: total too small;
+  |User / UI|
+  :Show error;
   stop
 endif
-:Begin transaction;
-:Lock user row (SELECT ... FOR UPDATE);
+|Service / DB|
+:BEGIN, lock user row\n(FOR UPDATE);
 if (Side?) then (BUY)
   if (Total > balance?) then (yes)
-    :Rollback;
+    :ROLLBACK;
+    |User / UI|
     :Show "Insufficient balance";
     stop
   endif
+  |Service / DB|
   :balance = balance - total;
 else (SELL)
-  if (Owned quantity = 0?) then (yes)
-    :Rollback;
-    :Show "You don't own any ...";
+  if (Owned = 0 or\nqty > owned?) then (yes)
+    :ROLLBACK;
+    |User / UI|
+    :Show "You don't own /\nyou only own ...";
     stop
   endif
-  if (Quantity > owned?) then (yes)
-    :Rollback;
-    :Show "You only own ...";
-    stop
-  endif
+  |Service / DB|
   :balance = balance + total;
 endif
-:Update users.balance;
-:Insert row into transactions;
-:Commit;
-:Refresh balance and show success;
+:UPDATE users,\nINSERT transactions,\nCOMMIT;
+|User / UI|
+:Refresh balance,\nshow success;
 stop
 @enduml

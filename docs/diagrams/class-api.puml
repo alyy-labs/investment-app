@@ -1,0 +1,58 @@
+@startuml class-api
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 20
+skinparam dpi 110
+title Class Diagram - api package and its users
+left to right direction
+hide empty members
+skinparam classAttributeIconSize 0
+
+class MarketService {
+  +quotes(category, forceRefresh): List<Quote>
+  +freshQuote(asset): Quote
+}
+class NewsService {
+  +latest(): NewsResult
+}
+interface PriceListener <<observer>> {
+  +pricesUpdated(category, quotes)
+}
+package "api" {
+  interface MarketDataProvider <<strategy>> {
+    +getQuotes(category, assets): List<Quote> throws IOException
+  }
+  class FinnhubProvider
+  class CoinGeckoProvider
+  interface NewsProvider {
+    +latest(): List<NewsItem> throws IOException
+  }
+  class FinnhubNewsProvider {
+    +latest(): List<NewsItem> throws IOException
+    +fetch(category): List<NewsItem>
+    +{static} isFinance(item): boolean
+  }
+  interface HttpFetcher {
+    +get(url): String
+  }
+  class JdkHttpFetcher
+  class SnapshotStore {
+    +quote(asset): Optional<Quote>
+    +news(): List<NewsItem>
+    +takenOn(): LocalDate
+  }
+}
+MarketService --> "1..*" MarketDataProvider : by category
+MarketService --> SnapshotStore : fallback
+MarketService o-- "0..*" PriceListener : notifies
+NewsService --> NewsProvider
+NewsService --> SnapshotStore : fallback
+FinnhubProvider ..|> MarketDataProvider
+CoinGeckoProvider ..|> MarketDataProvider
+FinnhubNewsProvider ..|> NewsProvider
+FinnhubProvider --> HttpFetcher
+CoinGeckoProvider --> HttpFetcher
+FinnhubNewsProvider --> HttpFetcher
+JdkHttpFetcher ..|> HttpFetcher
+@enduml

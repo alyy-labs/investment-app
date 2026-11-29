@@ -2,59 +2,57 @@
 !pragma layout smetana
 skinparam monochrome true
 skinparam shadowing false
-skinparam defaultFontSize 12
+skinparam defaultFontSize 16
 skinparam dpi 110
 title Sequence - Register and Login
 actor User
-participant LoginFrame
-participant RegisterDialog
+participant Login
+participant Register
 participant AuthService
-participant PasswordHasher
-participant JdbcUserDao
+participant Hasher
+participant UserDao
 database MySQL
-participant AppContext
-participant MainFrame
+participant "MainFrame" as MF
 
 group Register
-  User -> LoginFrame : click Register
-  LoginFrame -> RegisterDialog : open
-  User -> RegisterDialog : username, full name, password
-  RegisterDialog -> AuthService : register(username, fullName, password)
-  AuthService -> AuthService : validate username (3-50 chars), password (6+ chars)
+  User -> Login : click Register
+  Login -> Register : open
+  User -> Register : details
+  Register -> AuthService : register(...)
+  AuthService -> AuthService : validate input
   alt invalid
-    AuthService --> RegisterDialog : ValidationException
-    RegisterDialog --> User : show error
+    AuthService --> Register : ValidationException
+    Register --> User : show error
   else valid
-    AuthService -> PasswordHasher : newSalt()
-    AuthService -> PasswordHasher : hash(password, salt)
-    AuthService -> JdbcUserDao : insert(username, fullName, hash, salt)
-    JdbcUserDao -> MySQL : INSERT INTO users
-    JdbcUserDao --> AuthService : User
-    AuthService --> RegisterDialog : User
-    RegisterDialog --> User : account created
+    AuthService -> Hasher : newSalt()
+    AuthService -> Hasher : hash(password, salt)
+    AuthService -> UserDao : insert(..., hash, salt)
+    UserDao -> MySQL : INSERT INTO users
+    UserDao --> AuthService : User
+    AuthService --> Register : User
+    Register --> User : account created
   end
 end
 
 group Login
-  User -> LoginFrame : username, password
-  LoginFrame -> AuthService : login(username, password)
-  AuthService -> JdbcUserDao : findByUsername(username)
-  JdbcUserDao -> MySQL : SELECT ... FROM users WHERE username = ?
-  MySQL --> JdbcUserDao : row
-  JdbcUserDao --> AuthService : Optional<UserRecord>
+  User -> Login : username, password
+  Login -> AuthService : login(username, password)
+  AuthService -> UserDao : findByUsername(username)
+  UserDao -> MySQL : SELECT user
+  MySQL --> UserDao : row
+  UserDao --> AuthService : Optional<UserRecord>
   alt user not found
-    AuthService --> LoginFrame : ValidationException (bad login)
-    LoginFrame --> User : show error
+    AuthService --> Login : bad login
+    Login --> User : show error
   else found
-    AuthService -> PasswordHasher : verify(password, salt, hash)
+    AuthService -> Hasher : verify(password, salt, hash)
     alt mismatch
-      AuthService --> LoginFrame : ValidationException (bad login)
-      LoginFrame --> User : show error
+      AuthService --> Login : bad login
+      Login --> User : show error
     else match
-      AuthService --> LoginFrame : User
-      LoginFrame -> AppContext : setCurrentUser(user)
-      LoginFrame -> MainFrame : open
-      MainFrame --> User : main window
+      AuthService --> Login : User
+        Login -> MF : open
+      MF --> User : main window
     end
   end
 end

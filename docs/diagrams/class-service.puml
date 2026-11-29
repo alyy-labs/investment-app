@@ -1,0 +1,62 @@
+@startuml class-service
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 16
+skinparam dpi 110
+title Class Diagram - service package
+left to right direction
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "service" {
+  class AuthService {
+    +register(username, fullName, char[] password): User
+    +login(username, char[] password): User
+  }
+  class PasswordHasher <<utility>> {
+    +newSalt(): String
+    +hash(char[] password, salt): String
+    +verify(char[] password, salt, hash): boolean
+  }
+  class TradingService {
+    +buy(userId, asset, qty, quote): Trade
+    +sell(userId, asset, qty, quote): Trade
+    +{static} totalFor(qty, price): BigDecimal
+  }
+  class FundsService {
+    +deposit(userId, amount): FundTransfer
+    +withdraw(userId, amount): FundTransfer
+    +history(userId): List<FundTransfer>
+    +balanceHistory(userId): List<BalanceChange>
+  }
+  class PortfolioService {
+    +summarize(userId): PortfolioSummary
+    +{static} fromTrades(trades): PortfolioSummary
+    +{static} value(holding, quote): HoldingValuation
+  }
+  class MarketService {
+    -TTL = 60 s
+    +quotes(category, forceRefresh): List<Quote>
+    +snapshotTakenOn(): LocalDate
+    +freshQuote(asset): Quote
+    +cached(symbol): Optional<Quote>
+    +addListener(listener)
+    +removeListener(listener)
+  }
+  interface PriceListener <<observer>> {
+    +pricesUpdated(category, quotes)
+  }
+  class NewsService {
+    +latest(): NewsResult
+  }
+  class NewsResult <<record>> {
+    items
+    source
+  }
+  class ValidationException
+}
+AuthService ..> PasswordHasher
+AuthService ..> ValidationException
+TradingService ..> ValidationException
+@enduml

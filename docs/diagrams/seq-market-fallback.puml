@@ -2,38 +2,43 @@
 !pragma layout smetana
 skinparam monochrome true
 skinparam shadowing false
-skinparam defaultFontSize 12
+skinparam defaultFontSize 16
 skinparam dpi 110
-title Sequence - Market loading: cache, provider, snapshot fallback
+title Sequence - Market loading with fallback
 actor User
 participant MarketPanel
 participant MarketService
-participant "MarketDataProvider\n(Finnhub / CoinGecko)" as P
+participant "Provider" as P
 participant SnapshotStore
-participant "PriceListener(s)" as L
+participant "MainFrame" as MF
 
-User -> MarketPanel : open tab / choose category / Refresh
-MarketPanel -> MarketService : quotes(category, forceRefresh)
-alt cache entry younger than 60 s and not forceRefresh
+User -> MarketPanel : open tab / Refresh
+MarketPanel -> MarketService : quotes(category, force)
+alt cache < 60 s old, not forced
   MarketService --> MarketPanel : cached quotes
-else cache miss, expired or forced
+else miss, expired or forced
   MarketService -> P : getQuotes(category, assets)
-  alt provider returns quotes
+  alt quotes returned
     P --> MarketService : live quotes
-  else IOException or RuntimeException
-    P --> MarketService : failure (live list empty)
+  else 5 s timeout, IOException\nor RuntimeException
+    P --> MarketService : failure
   end
-  loop for each asset in the category
+  loop each asset
     alt live quote found
-      MarketService -> MarketService : use live Quote (LIVE)
-    else not found
+      MarketService -> MarketService : keep Quote (LIVE)
+    else missing
       MarketService -> SnapshotStore : quote(asset)
       SnapshotStore --> MarketService : Quote (SNAPSHOT)
     end
   end
-  MarketService -> MarketService : update category and symbol caches
-  MarketService -> L : pricesUpdated(category, quotes)
+  MarketService -> MarketService : update caches,\nnotify PriceListeners
   MarketService --> MarketPanel : quotes
 end
-MarketPanel --> User : table with Live / Offline status
+alt all quotes LIVE
+  MarketPanel -> MF : showLive(updatedAt)
+  MF --> User : Live prices - updated HH:mm
+else some SNAPSHOT
+  MarketPanel -> MF : showSnapshot(snapshotTakenOn())
+  MF --> User : Offline data (snapshot from DATE)
+end
 @enduml

@@ -2,7 +2,7 @@
 !pragma layout smetana
 skinparam monochrome true
 skinparam shadowing false
-skinparam defaultFontSize 13
+skinparam defaultFontSize 16
 skinparam dpi 110
 title Context Diagram (DFD Level 0) - Investment Simulator
 left to right direction
