@@ -19,6 +19,7 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
+import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.WindowConstants;
 
@@ -30,6 +31,7 @@ public class MainFrame extends JFrame {
     private final JButton logoutButton = new JButton("Log out");
     private final JTabbedPane tabs = new JTabbedPane();
     private final StatusBar statusBar = new StatusBar();
+    private MarketPanel marketPanel;
 
     public MainFrame(AppContext ctx) {
         super("Investment Tracker");
@@ -46,6 +48,8 @@ public class MainFrame extends JFrame {
         setContentPane(root);
 
         logoutButton.addActionListener(e -> logout());
+        marketPanel = new MarketPanel(ctx, this);
+        setTab(0, marketPanel);
         showBalance(ctx.currentUser());
         // Start keyboard focus on the tabs rather than on Log out, the first focusable component.
         addWindowListener(new WindowAdapter() {
@@ -70,6 +74,9 @@ public class MainFrame extends JFrame {
 
             @Override
             protected void done() {
+                if (!isDisplayable()) {
+                    return; // logged out while the read was running
+                }
                 try {
                     showBalance(get());
                 } catch (InterruptedException e) {
@@ -81,16 +88,40 @@ public class MainFrame extends JFrame {
         }.execute();
     }
 
+    /** Called after a buy or sell succeeds: re-reads the balance (and, once it exists, the Holdings tab). */
+    public void tradeCompleted() {
+        refreshBalance();
+    }
+
     public StatusBar statusBar() {
         return statusBar;
     }
 
+    /** Safe to call from any thread: the status bar is updated on the EDT. */
     public void showLive(Instant updatedAt) {
-        statusBar.showLive(updatedAt);
+        onEdt(() -> statusBar.showLive(updatedAt));
     }
 
+    /** Safe to call from any thread: the status bar is updated on the EDT. */
     public void showSnapshot(LocalDate takenOn) {
-        statusBar.showSnapshot(takenOn);
+        onEdt(() -> statusBar.showSnapshot(takenOn));
+    }
+
+    /** Unregisters the tabs' price listeners as well, so logging out and in again doesn't pile them up. */
+    @Override
+    public void dispose() {
+        if (marketPanel != null) {
+            marketPanel.detach();
+        }
+        super.dispose();
+    }
+
+    private static void onEdt(Runnable r) {
+        if (SwingUtilities.isEventDispatchThread()) {
+            r.run();
+        } else {
+            SwingUtilities.invokeLater(r);
+        }
     }
 
     /** Replaces the content of the tab at {@code index} (used by later panels). */
@@ -139,6 +170,9 @@ public class MainFrame extends JFrame {
     }
 
     private void showBalance(User user) {
+        if (marketPanel != null) {
+            marketPanel.balanceChanged(user);
+        }
         if (user == null) {
             userLabel.setText("");
             balanceLabel.setText("");

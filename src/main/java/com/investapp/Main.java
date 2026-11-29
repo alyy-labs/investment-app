@@ -35,16 +35,21 @@ import javax.swing.SwingUtilities;
 
 public class Main {
     public static void main(String[] args) {
-        onEdt(Theme::install);
-
         AppContext ctx;
         try {
+            onEdt(Theme::install);
             AppConfig config = AppConfig.load(Path.of("config.properties"));
             Database db = new Database(config.dbUrl(), config.dbUser(), config.dbPassword());
             checkConnection(db);
             ctx = buildContext(config, db);
         } catch (IllegalStateException | DatabaseUnavailableException e) {
             onEdt(() -> JOptionPane.showMessageDialog(null, e.getMessage(), "Investment Tracker",
+                    JOptionPane.ERROR_MESSAGE));
+            System.exit(1);
+            return;
+        } catch (RuntimeException e) {
+            String msg = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            onEdt(() -> JOptionPane.showMessageDialog(null, "Something went wrong: " + msg, "Investment Tracker",
                     JOptionPane.ERROR_MESSAGE));
             System.exit(1);
             return;
@@ -96,7 +101,13 @@ public class Main {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (InvocationTargetException e) {
-            throw new IllegalStateException(e.getCause());
+            if (e.getCause() instanceof RuntimeException re) {
+                throw re;
+            }
+            if (e.getCause() instanceof Error err) {
+                throw err;
+            }
+            throw new RuntimeException(e.getCause().getMessage(), e.getCause());
         }
     }
 }

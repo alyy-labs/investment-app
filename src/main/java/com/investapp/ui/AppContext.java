@@ -8,6 +8,7 @@ import com.investapp.service.MarketService;
 import com.investapp.service.NewsService;
 import com.investapp.service.PortfolioService;
 import com.investapp.service.TradingService;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** The services the screens use, plus the user who is logged in. Built once in Main and shared by all windows. */
 public class AppContext {
@@ -19,7 +20,7 @@ public class AppContext {
     public final NewsService newsService;
     public final UserDao userDao;
 
-    private volatile User currentUser;
+    private final AtomicReference<User> currentUser = new AtomicReference<>();
 
     public AppContext(AuthService authService, FundsService fundsService, TradingService tradingService,
             PortfolioService portfolioService, MarketService marketService, NewsService newsService,
@@ -35,22 +36,26 @@ public class AppContext {
 
     /** The logged-in user, or null after logout. Its balance is as of the last {@link #refreshUser()}. */
     public User currentUser() {
-        return currentUser;
+        return currentUser.get();
     }
 
     public void setCurrentUser(User user) {
-        this.currentUser = user;
+        currentUser.set(user);
     }
 
-    /** Re-reads the current user (and so the balance) from the database. Blocks: call it off the EDT. */
+    /**
+     * Re-reads the current user (and so the balance) from the database. Blocks: call it off the EDT. If the user
+     * logs out (or someone else logs in) while the read is running, the fresh copy is returned but not stored, so a
+     * late refresh can never log the old user back in.
+     */
     public User refreshUser() {
-        User u = currentUser;
+        User u = currentUser.get();
         if (u == null) {
             throw new IllegalStateException("No user is logged in");
         }
         User fresh = userDao.findById(u.id())
                 .orElseThrow(() -> new IllegalStateException("User " + u.username() + " no longer exists"));
-        currentUser = fresh;
+        currentUser.compareAndSet(u, fresh);
         return fresh;
     }
 }

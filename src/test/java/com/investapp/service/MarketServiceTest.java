@@ -128,6 +128,22 @@ class MarketServiceTest {
     }
 
     @Test
+    void removedListenerIsNotNotified() {
+        List<Integer> seen = new ArrayList<>();
+        PriceListener listener = (c, q) -> seen.add(q.size());
+        service.addListener(listener);
+        service.removeListener(listener);
+        service.quotes(AssetCategory.STOCK, true);
+        service.freshQuote(Assets.of(AssetCategory.STOCK).get(0));
+        assertEquals(List.of(), seen);
+    }
+
+    @Test
+    void snapshotTakenOnComesFromSnapshot() {
+        assertEquals(SnapshotStore.loadDefault().takenOn(), service.snapshotTakenOn());
+    }
+
+    @Test
     void throwingListenerDoesNotBreakQuotes() {
         service.addListener((c, q) -> { throw new IllegalStateException("boom"); });
         List<Integer> seen = new ArrayList<>();

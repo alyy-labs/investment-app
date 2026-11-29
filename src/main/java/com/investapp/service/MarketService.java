@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -42,6 +43,16 @@ public class MarketService {
 
     public void addListener(PriceListener listener) {
         listeners.add(listener);
+    }
+
+    /** Stops notifying {@code listener}. Screens call this when they close so listeners don't pile up. */
+    public void removeListener(PriceListener listener) {
+        listeners.remove(listener);
+    }
+
+    /** The day the offline snapshot was taken, for the "Offline data" status text. */
+    public LocalDate snapshotTakenOn() {
+        return snapshot.takenOn();
     }
 
     public List<Quote> quotes(AssetCategory category, boolean forceRefresh) {
