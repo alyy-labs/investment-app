@@ -34,6 +34,7 @@ public class MainFrame extends JFrame {
     private MarketPanel marketPanel;
     private HoldingsPanel holdingsPanel;
     private FundsPanel fundsPanel;
+    private NewsPanel newsPanel;
 
     public MainFrame(AppContext ctx) {
         super("Investment Tracker");
@@ -57,6 +58,14 @@ public class MainFrame extends JFrame {
         setTab(0, marketPanel);
         setTab(1, holdingsPanel);
         setTab(2, fundsPanel);
+        newsPanel = new NewsPanel(ctx, this);
+        setTab(3, newsPanel);
+        // Headlines are fetched the first time the News tab is opened, not at login.
+        tabs.addChangeListener(e -> {
+            if (tabs.getSelectedComponent() == newsPanel) {
+                newsPanel.loadOnce();
+            }
+        });
         showBalance(ctx.currentUser());
         // Start keyboard focus on the tabs rather than on Log out, the first focusable component.
         addWindowListener(new WindowAdapter() {

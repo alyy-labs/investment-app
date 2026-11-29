@@ -9,6 +9,7 @@ import com.investapp.model.PriceSource;
 import com.investapp.model.Quote;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
 
 class SnapshotStoreTest {
@@ -16,6 +17,8 @@ class SnapshotStoreTest {
     @Test
     void everyCatalogAssetHasSnapshotQuote() {
         SnapshotStore store = SnapshotStore.loadDefault();
+        // The date moves whenever the snapshot is regenerated, so check consistency rather than a fixed day.
+        Instant startOfDay = store.takenOn().atStartOfDay(ZoneOffset.UTC).toInstant();
         int count = 0;
         for (AssetCategory c : AssetCategory.values()) {
             for (Asset a : Assets.of(c)) {
@@ -23,12 +26,12 @@ class SnapshotStoreTest {
                 assertEquals(PriceSource.SNAPSHOT, q.source());
                 assertTrue(q.price().signum() > 0);
                 assertTrue(q.price().scale() <= 8);
-                assertEquals(Instant.parse("2026-11-28T00:00:00Z"), q.asOf());
+                assertEquals(startOfDay, q.asOf());
                 count++;
             }
         }
         assertEquals(40, count);
-        assertEquals(LocalDate.of(2026, 11, 28), store.takenOn());
+        assertFalse(store.takenOn().isBefore(LocalDate.of(2026, 11, 28)));
     }
 
     @Test

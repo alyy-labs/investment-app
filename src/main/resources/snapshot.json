@@ -1,277 +1,277 @@
 {
- "takenOn": "2026-11-28",
- "quotes": {
-  "AAPL": {
-   "price": "231.40",
-   "change": "1.85",
-   "changePercent": "0.81"
+  "takenOn": "2026-11-29",
+  "quotes": {
+    "AAPL": {
+      "price": "358.54",
+      "change": "2.96",
+      "changePercent": "0.83"
+    },
+    "MSFT": {
+      "price": "492.85",
+      "change": "2.92",
+      "changePercent": "0.60"
+    },
+    "GOOGL": {
+      "price": "274.96",
+      "change": "1.86",
+      "changePercent": "0.68"
+    },
+    "AMZN": {
+      "price": "254.12",
+      "change": "9.69",
+      "changePercent": "3.96"
+    },
+    "NVDA": {
+      "price": "150.49",
+      "change": "1.19",
+      "changePercent": "0.80"
+    },
+    "META": {
+      "price": "628.96",
+      "change": "19.07",
+      "changePercent": "3.13"
+    },
+    "TSLA": {
+      "price": "400",
+      "change": "19.86",
+      "changePercent": "5.22"
+    },
+    "JPM": {
+      "price": "322.96",
+      "change": "6.22",
+      "changePercent": "1.96"
+    },
+    "V": {
+      "price": "429.56",
+      "change": "5.17",
+      "changePercent": "1.22"
+    },
+    "KO": {
+      "price": "97.4",
+      "change": "-0.19",
+      "changePercent": "-0.19"
+    },
+    "SPY": {
+      "price": "728.32",
+      "change": "11.62",
+      "changePercent": "1.62"
+    },
+    "QQQ": {
+      "price": "650.99",
+      "change": "17.06",
+      "changePercent": "2.69"
+    },
+    "VOO": {
+      "price": "669.79",
+      "change": "10.92",
+      "changePercent": "1.66"
+    },
+    "VTI": {
+      "price": "359.4",
+      "change": "6.20",
+      "changePercent": "1.76"
+    },
+    "IWM": {
+      "price": "273.79",
+      "change": "4.92",
+      "changePercent": "1.83"
+    },
+    "DIA": {
+      "price": "507.6",
+      "change": "6.33",
+      "changePercent": "1.26"
+    },
+    "VEA": {
+      "price": "66.86",
+      "change": "1.19",
+      "changePercent": "1.81"
+    },
+    "VWO": {
+      "price": "54.08",
+      "change": "1.30",
+      "changePercent": "2.46"
+    },
+    "AGG": {
+      "price": "96.24",
+      "change": "-0.31",
+      "changePercent": "-0.32"
+    },
+    "XLK": {
+      "price": "160.15",
+      "change": "4.36",
+      "changePercent": "2.80"
+    },
+    "GLD": {
+      "price": "334.4",
+      "change": "6.95",
+      "changePercent": "2.12"
+    },
+    "SLV": {
+      "price": "39.4",
+      "change": "2.30",
+      "changePercent": "6.20"
+    },
+    "PPLT": {
+      "price": "11.97",
+      "change": "0.41",
+      "changePercent": "3.55"
+    },
+    "PALL": {
+      "price": "16.15",
+      "change": "0.45",
+      "changePercent": "2.87"
+    },
+    "CPER": {
+      "price": "33.26",
+      "change": "0.75",
+      "changePercent": "2.31"
+    },
+    "USO": {
+      "price": "137.77",
+      "change": "-2.12",
+      "changePercent": "-1.52"
+    },
+    "UNG": {
+      "price": "9.84",
+      "change": "-0.46",
+      "changePercent": "-4.47"
+    },
+    "CORN": {
+      "price": "17.47",
+      "change": "0.25",
+      "changePercent": "1.45"
+    },
+    "WEAT": {
+      "price": "21.49",
+      "change": "0.19",
+      "changePercent": "0.89"
+    },
+    "DBA": {
+      "price": "26.75",
+      "change": "0.41",
+      "changePercent": "1.56"
+    },
+    "BTC": {
+      "price": "58684",
+      "change": "-807.55",
+      "changePercent": "-1.36"
+    },
+    "ETH": {
+      "price": "1625.45",
+      "change": "-25.08",
+      "changePercent": "-1.52"
+    },
+    "BNB": {
+      "price": "546.12",
+      "change": "-3.36",
+      "changePercent": "-0.61"
+    },
+    "SOL": {
+      "price": "69.9",
+      "change": "-1.03",
+      "changePercent": "-1.45"
+    },
+    "XRP": {
+      "price": "0.921158",
+      "change": "-0.01751727",
+      "changePercent": "-1.87"
+    },
+    "ADA": {
+      "price": "0.141911",
+      "change": "-0.00432698",
+      "changePercent": "-2.96"
+    },
+    "DOGE": {
+      "price": "0.055977",
+      "change": "-0.00074268",
+      "changePercent": "-1.31"
+    },
+    "TRX": {
+      "price": "0.299627",
+      "change": "-0.00073216",
+      "changePercent": "-0.24"
+    },
+    "AVAX": {
+      "price": "6.34",
+      "change": "-0.17",
+      "changePercent": "-2.54"
+    },
+    "LINK": {
+      "price": "9.18",
+      "change": "0.01",
+      "changePercent": "0.15"
+    }
   },
-  "MSFT": {
-   "price": "428.15",
-   "change": "-2.10",
-   "changePercent": "-0.49"
-  },
-  "GOOGL": {
-   "price": "176.80",
-   "change": "0.95",
-   "changePercent": "0.54"
-  },
-  "AMZN": {
-   "price": "208.35",
-   "change": "1.40",
-   "changePercent": "0.68"
-  },
-  "NVDA": {
-   "price": "141.20",
-   "change": "3.05",
-   "changePercent": "2.21"
-  },
-  "META": {
-   "price": "585.60",
-   "change": "-4.20",
-   "changePercent": "-0.71"
-  },
-  "TSLA": {
-   "price": "342.70",
-   "change": "6.15",
-   "changePercent": "1.83"
-  },
-  "JPM": {
-   "price": "245.30",
-   "change": "0.80",
-   "changePercent": "0.33"
-  },
-  "V": {
-   "price": "310.45",
-   "change": "-0.65",
-   "changePercent": "-0.21"
-  },
-  "KO": {
-   "price": "62.90",
-   "change": "0.15",
-   "changePercent": "0.24"
-  },
-  "GLD": {
-   "price": "248.60",
-   "change": "1.20",
-   "changePercent": "0.49"
-  },
-  "SLV": {
-   "price": "27.85",
-   "change": "0.22",
-   "changePercent": "0.80"
-  },
-  "PPLT": {
-   "price": "94.10",
-   "change": "-0.45",
-   "changePercent": "-0.48"
-  },
-  "PALL": {
-   "price": "98.75",
-   "change": "0.60",
-   "changePercent": "0.61"
-  },
-  "CPER": {
-   "price": "29.40",
-   "change": "0.10",
-   "changePercent": "0.34"
-  },
-  "USO": {
-   "price": "71.35",
-   "change": "-0.55",
-   "changePercent": "-0.76"
-  },
-  "UNG": {
-   "price": "14.20",
-   "change": "0.30",
-   "changePercent": "2.16"
-  },
-  "CORN": {
-   "price": "18.65",
-   "change": "-0.05",
-   "changePercent": "-0.27"
-  },
-  "WEAT": {
-   "price": "5.55",
-   "change": "0.02",
-   "changePercent": "0.36"
-  },
-  "DBA": {
-   "price": "26.30",
-   "change": "0.08",
-   "changePercent": "0.31"
-  },
-  "SPY": {
-   "price": "601.50",
-   "change": "2.40",
-   "changePercent": "0.40"
-  },
-  "QQQ": {
-   "price": "519.20",
-   "change": "3.10",
-   "changePercent": "0.60"
-  },
-  "VOO": {
-   "price": "552.30",
-   "change": "2.20",
-   "changePercent": "0.40"
-  },
-  "VTI": {
-   "price": "288.75",
-   "change": "1.05",
-   "changePercent": "0.36"
-  },
-  "IWM": {
-   "price": "231.40",
-   "change": "-0.90",
-   "changePercent": "-0.39"
-  },
-  "DIA": {
-   "price": "438.60",
-   "change": "1.30",
-   "changePercent": "0.30"
-  },
-  "VEA": {
-   "price": "50.85",
-   "change": "0.12",
-   "changePercent": "0.24"
-  },
-  "VWO": {
-   "price": "45.20",
-   "change": "-0.18",
-   "changePercent": "-0.40"
-  },
-  "AGG": {
-   "price": "98.10",
-   "change": "0.06",
-   "changePercent": "0.06"
-  },
-  "XLK": {
-   "price": "235.90",
-   "change": "1.75",
-   "changePercent": "0.75"
-  },
-  "BTC": {
-   "price": "95000.00",
-   "change": "1250.00",
-   "changePercent": "1.33"
-  },
-  "ETH": {
-   "price": "3450.00",
-   "change": "-42.00",
-   "changePercent": "-1.20"
-  },
-  "BNB": {
-   "price": "640.00",
-   "change": "5.50",
-   "changePercent": "0.87"
-  },
-  "SOL": {
-   "price": "215.00",
-   "change": "4.80",
-   "changePercent": "2.28"
-  },
-  "XRP": {
-   "price": "2.35",
-   "change": "0.06",
-   "changePercent": "2.62"
-  },
-  "ADA": {
-   "price": "1.05",
-   "change": "-0.02",
-   "changePercent": "-1.87"
-  },
-  "DOGE": {
-   "price": "0.38",
-   "change": "0.01",
-   "changePercent": "2.70"
-  },
-  "TRX": {
-   "price": "0.27",
-   "change": "0.003",
-   "changePercent": "1.12"
-  },
-  "AVAX": {
-   "price": "42.50",
-   "change": "-0.90",
-   "changePercent": "-2.07"
-  },
-  "LINK": {
-   "price": "18.40",
-   "change": "0.35",
-   "changePercent": "1.94"
-  }
- },
- "news": [
-  {
-   "headline": "Stocks edge higher as investors weigh year-end outlook",
-   "source": "Snapshot",
-   "publishedAt": "2026-11-28T20:00:00Z",
-   "summary": "Major equity indexes finished the week modestly higher. Traders are weighing interest-rate expectations ahead of the holiday season.",
-   "url": "https://finnhub.io"
-  },
-  {
-   "headline": "Technology shares lead gains in thin holiday trading",
-   "source": "Snapshot",
-   "publishedAt": "2026-11-28T19:00:00Z",
-   "summary": "Large-cap technology names outperformed in a shortened session. Volumes were light across most exchanges.",
-   "url": "https://finnhub.io"
-  },
-  {
-   "headline": "Gold holds near recent highs amid steady safe-haven demand",
-   "source": "Snapshot",
-   "publishedAt": "2026-11-28T18:00:00Z",
-   "summary": "Precious metals were little changed as investors balanced currency moves with rate expectations.",
-   "url": "https://finnhub.io"
-  },
-  {
-   "headline": "Oil prices drift as traders track supply signals",
-   "source": "Snapshot",
-   "publishedAt": "2026-11-28T17:00:00Z",
-   "summary": "Crude futures traded in a narrow range. Market participants are watching inventory data and production commentary.",
-   "url": "https://finnhub.io"
-  },
-  {
-   "headline": "Bitcoin consolidates after volatile month",
-   "source": "Snapshot",
-   "publishedAt": "2026-11-28T16:00:00Z",
-   "summary": "Major cryptocurrencies moved sideways this week. Trading volumes remained below recent averages.",
-   "url": "https://finnhub.io"
-  },
-  {
-   "headline": "Treasury yields little changed ahead of economic data",
-   "source": "Snapshot",
-   "publishedAt": "2026-11-28T15:00:00Z",
-   "summary": "Government bond yields held steady as investors await the next round of inflation and jobs figures.",
-   "url": "https://finnhub.io"
-  },
-  {
-   "headline": "Small-cap stocks lag the broader market",
-   "source": "Snapshot",
-   "publishedAt": "2026-11-28T14:00:00Z",
-   "summary": "Smaller companies trailed large caps this week. Analysts point to financing costs as a continuing headwind.",
-   "url": "https://finnhub.io"
-  },
-  {
-   "headline": "Emerging market funds see mixed flows",
-   "source": "Snapshot",
-   "publishedAt": "2026-11-28T13:00:00Z",
-   "summary": "Fund trackers reported uneven inflows across emerging market ETFs. Currency swings contributed to the divergence.",
-   "url": "https://finnhub.io"
-  },
-  {
-   "headline": "Energy and materials sectors trade mixed",
-   "source": "Snapshot",
-   "publishedAt": "2026-11-28T12:00:00Z",
-   "summary": "Commodity-linked shares were split as natural gas rose and agricultural prices softened.",
-   "url": "https://finnhub.io"
-  },
-  {
-   "headline": "Investors look ahead to December central bank meetings",
-   "source": "Snapshot",
-   "publishedAt": "2026-11-28T11:00:00Z",
-   "summary": "Markets are positioning for upcoming policy decisions. Commentary from officials will be closely watched.",
-   "url": "https://finnhub.io"
-  }
- ]
+  "news": [
+    {
+      "headline": "Brazil police arrest former Banco Master CEO, sources say - Reuters",
+      "source": "Reuters",
+      "publishedAt": "2026-11-29T01:06:00Z",
+      "summary": "Brazil police arrest former Banco Master CEO, sources say  Reuters",
+      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQTGpuamo3SW5sUWdGT3lmMndWbDlaaDRTazVhbF9ZcGh3MUc4b0h2dnpqMWV3U0RySklGdkptQ25yRC1zcDhpT2V0UGxaQmU5SGd2SVc1T0FsWWZxUjZhNTZZMU04NXo5UVhLWi1YUkVkTTZIRUhya1VKcC1wOTJpb19RRlhPX3dfaXdySVJOdkt0aHlDcEhuWloxckZrLXdISDktVjN0WFZMamxNOGc?oc=5"
+    },
+    {
+      "headline": "Iran used Starlink in attacks on US forces, Washington Post reports - Reuters",
+      "source": "Reuters",
+      "publishedAt": "2026-11-28T23:27:00Z",
+      "summary": "Iran used Starlink in attacks on US forces, Washington Post reports  Reuters",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNSWhOWHdINlBUX094WDdOdUVpSTF6LXEyUW5aZGt6bUtSMktOUlBzZWZQWjU1RHFLc0llSDlIMlV0WWhseVN1bnExQlROaUtFTndaUTAzenN0cFRTM0tyNW56aC1sTFAtQm5hb0RzZFFlOXBpcjh5dnlrcXQ1cTlOa2pLcklEd0JJX0dSZVlUakRYR1FvRUREUjhLekVtUEZYX3JXZHVvVEJkMWhyeHJZUDhPM1ExVzg2NkZj?oc=5"
+    },
+    {
+      "headline": "Saudi Arabia intercepts missiles as Houthis claim attacks on Riyadh airport, energy sites - Reuters",
+      "source": "Reuters",
+      "publishedAt": "2026-11-28T22:43:55Z",
+      "summary": "Saudi Arabia intercepts missiles as Houthis claim attacks on Riyadh airport, energy sites  Reuters",
+      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNdFJJZFV6OVpvVUVSUTJKRkYySFFhV3VQU3FsNGtBQVF3NG5LMUlfS0VPMXl1d2U1eU9uN1lMclhvVlozWjl1bkNiY3UxQ1ZOT2l0ZzJMS1pEOWFUay1jbEdOUFdVaWZFSFZCTkFYd20yMVRSdDZMZVpXcXRDYkpLaFhqZGoyMHhyUHB3Q0FQOS1qeTYxSzU0M1ZqNlBNREhJSzNUQVA2UUZPWU1OWmRyeG5VNFdCLVJkN0dhbG9JTEZXR0lYV29Zd253?oc=5"
+    },
+    {
+      "headline": "At risk of losing power, Netanyahu makes unity appeal to rival Eisenkot - Reuters",
+      "source": "Reuters",
+      "publishedAt": "2026-11-28T22:35:16Z",
+      "summary": "At risk of losing power, Netanyahu makes unity appeal to rival Eisenkot  Reuters",
+      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNNldPM3Z2QVFKbkFuXzFyT29KandURVRPMzFEYXkyWkRaNWxXRTlXRGpsOTBsc3JOTXQ3WWtIcnhBSHM4bkRUVHBfMWFzVERwQUFBWHZ4MWFrME5IekZtMWpndXZZTERLYmc3NDY3LUx0Njh6Q3oyTHZRS0RTMUpLc0dyQm9DQUZfZG4yU0RVdkhuLTloeXpoODZqdXNWc0tMRTFMdlZLdzNTa2FZSktpd2RsbFJxZWJnWnR6Z3ZHbzZZRmc?oc=5"
+    },
+    {
+      "headline": "UN rapporteur Albanese arrives in Mexico after Costa Rica barred her entry - Reuters",
+      "source": "Reuters",
+      "publishedAt": "2026-11-28T20:31:27Z",
+      "summary": "UN rapporteur Albanese arrives in Mexico after Costa Rica barred her entry  Reuters",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNOEc2MTE4aHNhMGczT0FVRUtLLWRQYU5PMGJLeHJaRXM4c1B3emJqS0c5Y1VfQXlwZ2haOV92dl9sbEF3bTRRWXN4dWJjUkpOcUl2QXA4TXN6Vm01T0s1aTFYSVU2N05YZU1mZ0xSRjVTUkR2X2stYkFoY3F5bmd0NTNTemVRZFAxOHIwY1FVYWpsY21IMHpLdGd2UDFvS0FNVDdHaklDT3JSYWdzTkFhWURvNnpJdTh0T3lJTWxjOA?oc=5"
+    },
+    {
+      "headline": "Iran rial hits record low near 3 million per dollar as inflation, sanctions bite - Reuters",
+      "source": "Reuters",
+      "publishedAt": "2026-11-28T19:34:42Z",
+      "summary": "Iran rial hits record low near 3 million per dollar as inflation, sanctions bite  Reuters",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOVlV3UUQ5MlRjNWZ3b0VrRGVEa05LYXA4NEtwUjMyMTZlZlVLdWZtZWpkdUViLWNvem9QZU5kN2JuNnhwWHhCNmVuRU1xcllPV2FqZGlhbVRwVHItZ1BsMkNZR25FMXFnVXFrR1hVS0hVLUw4c3lleFp1NlM4RU5lTHRoUldFVE4zbllNbmtadFhuOEJ0ZmwxR09ob3pmY0VOWWF0MTYzdTNFUDB0Ml9HSXhDUllEd0g2c0hr?oc=5"
+    },
+    {
+      "headline": "Iran urges Iraq to reject US interference in cross-border trade - Reuters",
+      "source": "Reuters",
+      "publishedAt": "2026-11-28T19:33:26Z",
+      "summary": "Iran urges Iraq to reject US interference in cross-border trade  Reuters",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQRE1NMHRUbmFQa3FDWHFrSEZ0X3N6cldaeS1XU0lJaHV4c2prYnZqaTJicnpxZkNHbHdXWXFjUG9GTkRFYjdjTG9ENTNuX253QUZRSXNFN3l0SjZUZlhLTm8xSmJIVWhSM1h0anhNcERKbllCalhvWkZYREpZQ0VrbjZybkpDTkpkSWtEQ3B2V0RHMDA3TjB6MmQtMnc1OFVhV1cyMHdpVzhwN3Blc2RYSg?oc=5"
+    },
+    {
+      "headline": "Eight countries urge Palestinian Authority to hold elections by early 2027 - Reuters",
+      "source": "Reuters",
+      "publishedAt": "2026-11-28T19:30:30Z",
+      "summary": "Eight countries urge Palestinian Authority to hold elections by early 2027  Reuters",
+      "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQdW5WWDBYMTVYNE5hYUdseDZ5U09jbmFVd2JUMFhHbXdKeGpnR0RwMWNidG83MEg2dkpWc1p1T25nVzdDQnNCNUc2TGFsUlh3STB0dDJfdU1KU1M2MnhfQlpKMUhPVXZKQUVsWEoxRnJRUkVNRnRhSUJFTEU4Z01ET0ljWGFvb3JVVlFUcjJGVURaNW5TWkRhc2ZLTS1RNFY1OGMxXzVyWEI5NkJYaWQ5TnRlZUtYWUtXMUxlaWRFZ1lDUjlL?oc=5"
+    },
+    {
+      "headline": "Turnout down sharply at largely peaceful marches across France - Reuters",
+      "source": "Reuters",
+      "publishedAt": "2026-11-28T18:50:53Z",
+      "summary": "Turnout down sharply at largely peaceful marches across France  Reuters",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNNHZ0cXB1X2pldzlTQS1zX3BkMkM0V1hheTcxSHd6dnhzOEdxMG9OQXlWREl5dXY5cjRGLWVqZUxzS0hZWkRRUFdOU0t0U3JGdmpFSy1sQWNhaVplcDhqZk5MYkhaTHlSSEI1NENYNVNDZm1rWVduR0dBcm1EcV9PMWNkSkZiZVFCYi1BcEFnSjJ1ZzZELWZXc085U2p0UjV6WWgw?oc=5"
+    },
+    {
+      "headline": "Indian police disperse protest outside Meta offices with water cannon - Reuters",
+      "source": "Reuters",
+      "publishedAt": "2026-11-28T18:49:20Z",
+      "summary": "Indian police disperse protest outside Meta offices with water cannon  Reuters",
+      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPT1FMamFEdzdHVi1acTN1REVHV0NBNmwtTENMZm5rRmdPZHU5ekxQWDBldzZyVHdlRmVtMXEyY1RoWjRrWVRmQ3ZDTzRFeExQWVJ2WFZ4SEU2TDI5NWhrUTlmYXZHQTB3YVZtSlVOdzQ2Mko0VEdHZHlFa1JNYnlobG9EZTJpYUFabjhNd1M3V2lPOVNrSGF1RWxpOHVtR2QwT01TSmxycVQ4ZVFvM0ttVHVBQUt0ejJz?oc=5"
+    }
+  ]
 }

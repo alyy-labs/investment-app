@@ -7,6 +7,7 @@ import com.investapp.dao.Database;
 import com.investapp.model.AssetCategory;
 import com.investapp.model.Quote;
 import com.investapp.service.MarketService;
+import com.investapp.service.NewsService;
 import com.investapp.util.AppConfig;
 import com.investapp.util.Money;
 import java.awt.Component;
@@ -34,6 +35,7 @@ import javax.imageio.ImageIO;
 import javax.swing.AbstractButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
@@ -43,9 +45,10 @@ import javax.swing.text.JTextComponent;
 /**
  * Dev-only launcher for screenshot checks (test scope, never shipped). It drives the real windows by component
  * name, the way a user would type and click. Usage (exec:java, classpathScope=test): mode = login-error |
- * register-mismatch | register-and-login | main | logout | market | snapshot | crypto | task12. For market/snapshot/task12
- * the second argument is the screenshot directory; snapshot runs with every price provider failing, as if offline.
- * task12 registers a fresh user (third argument, default preview12) and runs the Holdings/Funds checks.
+ * register-mismatch | register-and-login | main | logout | market | snapshot | crypto | task12 | news | news-snapshot. For
+ * market/snapshot/task12/news the second argument is the screenshot directory; snapshot runs with every price provider
+ * failing, as if offline. task12 registers a fresh user (third argument, default preview12) and runs the Holdings/Funds
+ * checks. news opens the News tab; news-snapshot does the same with only the news provider failing.
  */
 public final class UiPreview {
     private static File shots;
@@ -56,7 +59,11 @@ public final class UiPreview {
         AppConfig config = AppConfig.load(Path.of("config.properties"));
         Database db = new Database(config.dbUrl(), config.dbUser(), config.dbPassword());
         AppContext real = Main.buildContext(config, db);
-        AppContext ctx = mode.equals("snapshot") ? offline(real) : real;
+        AppContext ctx = switch (mode) {
+            case "snapshot" -> offline(real);
+            case "news-snapshot" -> newsOffline(real);
+            default -> real;
+        };
 
         SwingUtilities.invokeAndWait(() -> new LoginFrame(ctx).setVisible(true));
         Thread.sleep(800);
@@ -73,6 +80,14 @@ public final class UiPreview {
                 shots = new File(args.length > 1 ? args[1] : ".");
                 try {
                     task12(ctx, db, args.length > 2 ? args[2] : "preview12");
+                } finally {
+                    System.exit(0);
+                }
+            }
+            case "news", "news-snapshot" -> {
+                shots = new File(args.length > 1 ? args[1] : ".");
+                try {
+                    news(mode);
                 } finally {
                     System.exit(0);
                 }
@@ -174,6 +189,68 @@ public final class UiPreview {
         MarketService offline = new MarketService(providers, SnapshotStore.loadDefault(), Clock.systemDefaultZone());
         return new AppContext(c.authService, c.fundsService, c.tradingService, c.portfolioService, offline,
                 c.newsService, c.userDao);
+    }
+
+    /** Same services, but the news provider fails, so headlines come from the snapshot (prices stay live). */
+    private static AppContext newsOffline(AppContext c) {
+        NewsService offline = new NewsService(() -> {
+            throw new IOException("network down (preview)");
+        }, SnapshotStore.loadDefault());
+        return new AppContext(c.authService, c.fundsService, c.tradingService, c.portfolioService, c.marketService,
+                offline, c.userDao);
+    }
+
+    /** Logs in as demo, lets the Market load finish, opens News, and checks what loaded. */
+    private static void news(String mode) throws Exception {
+        login("demo", "demo123");
+        MainFrame mf = waitFor(() -> top() instanceof MainFrame m ? m : null, 8000);
+        waitLoaded(mf); // Market's own status update must land before News can change it
+        onEdt(() -> System.out.println("before News: list rows=" + ((JList<?>) find(mf, "newsList")).getModel()
+                .getSize() + " | status: " + mf.statusBar().text()));
+        JTabbedPane tabs = (JTabbedPane) find(mf, "tabs");
+        onEdt(() -> tabs.setSelectedIndex(3));
+        Thread.sleep(200);
+        onEdt(() -> System.out.println("loading visible=" + find(mf, "newsLoading").isVisible()
+                + " refresh enabled=" + find(mf, "newsRefresh").isEnabled()));
+        waitFor(() -> find(mf, "newsLoading").isVisible() ? null : Boolean.TRUE, 30000);
+        Thread.sleep(500);
+        onEdt(() -> {
+            JList<?> list = (JList<?>) find(mf, "newsList");
+            System.out.println("news rows=" + list.getModel().getSize() + " | note: " + label(mf, "newsNote")
+                    + " | status: " + mf.statusBar().text() + " | refresh enabled=" + find(mf, "newsRefresh")
+                    .isEnabled());
+            for (int i = 0; i < Math.min(3, list.getModel().getSize()); i++) {
+                com.investapp.model.NewsItem n = (com.investapp.model.NewsItem) list.getModel().getElementAt(i);
+                System.out.println("  " + n.headline() + " | " + n.source() + " | link ok="
+                        + NewsPanel.uriOf(n.url()).isPresent());
+            }
+        });
+        shoot(mf, mode.equals("news") ? "task13-news" : "task13-news-snapshot");
+        // Scroll to the first story with its own summary (many feed items only repeat the headline).
+        AtomicReference<Integer> withSummary = new AtomicReference<>(-1);
+        onEdt(() -> {
+            JList<?> list = (JList<?>) find(mf, "newsList");
+            for (int i = 0; i < list.getModel().getSize(); i++) {
+                com.investapp.model.NewsItem n = (com.investapp.model.NewsItem) list.getModel().getElementAt(i);
+                if (!NewsPanel.summaryText(n.headline(), n.summary()).isEmpty()) {
+                    withSummary.set(i);
+                    list.setSelectedIndex(i);
+                    list.ensureIndexIsVisible(Math.min(i + 3, list.getModel().getSize() - 1));
+                    System.out.println("first summary row " + i + ": " + NewsPanel.summaryText(n.headline(),
+                            n.summary()));
+                    break;
+                }
+            }
+        });
+        if (withSummary.get() >= 0) {
+            shoot(mf, mode.equals("news") ? "task13-news-summary" : "task13-news-snapshot-summary");
+        }
+        // Refresh again: the tab must reload without errors and not double up the rows.
+        onEdt(() -> ((AbstractButton) find(mf, "newsRefresh")).doClick());
+        Thread.sleep(200);
+        waitFor(() -> find(mf, "newsLoading").isVisible() ? null : Boolean.TRUE, 30000);
+        Thread.sleep(300);
+        onEdt(() -> System.out.println("after refresh rows=" + ((JList<?>) find(mf, "newsList")).getModel().getSize()));
     }
 
     private static void market(AppContext ctx, Database db, String mode, String user, String pass)
