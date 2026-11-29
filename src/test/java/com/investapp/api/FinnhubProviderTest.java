@@ -51,4 +51,77 @@ class FinnhubProviderTest {
         assertThrows(IOException.class,
                 () -> new FinnhubProvider(f, "KEY", CLOCK).getQuotes(AssetCategory.STOCK, List.of(AAPL)));
     }
+
+    private static FinnhubProvider fast(HttpFetcher f) {
+        return new FinnhubProvider(f, "KEY", CLOCK, 20);
+    }
+
+    @Test
+    void fetchesInParallelAndKeepsInputOrder() throws IOException {
+        List<Asset> assets = Assets.of(AssetCategory.STOCK);
+        FakeFetcher f = new FakeFetcher().on("symbol=", "finnhub-quote-aapl.json").latency(200);
+        long start = System.nanoTime();
+        List<Quote> q = fast(f).getQuotes(AssetCategory.STOCK, assets);
+        long ms = (System.nanoTime() - start) / 1_000_000;
+        assertEquals(10, q.size());
+        for (int i = 0; i < assets.size(); i++) {
+            assertEquals(assets.get(i), q.get(i).asset());
+        }
+        assertTrue(ms < 1500, "10 x 200 ms fetches should overlap, took " + ms + " ms");
+    }
+
+    @Test
+    void failedSymbolIsOmittedOthersKept() throws IOException {
+        FakeFetcher f = new FakeFetcher().on("symbol=AAPL", "finnhub-quote-aapl.json");
+        List<Quote> q = fast(f).getQuotes(AssetCategory.STOCK, List.of(MSFT, AAPL));
+        assertEquals(1, q.size());
+        assertEquals("AAPL", q.get(0).asset().symbol());
+    }
+
+    @Test
+    void retriesAFailedSymbolOnce() throws IOException {
+        FakeFetcher f = new FakeFetcher().on("symbol=", "finnhub-quote-aapl.json").failFirst("symbol=MSFT", 1);
+        List<Quote> q = fast(f).getQuotes(AssetCategory.STOCK, List.of(AAPL, MSFT));
+        assertEquals(2, q.size());
+        assertEquals(2, f.count("symbol=MSFT"));
+        assertEquals(1, f.count("symbol=AAPL"));
+    }
+
+    @Test
+    void neverRetriesMoreThanOnce() throws IOException {
+        FakeFetcher f = new FakeFetcher().on("symbol=AAPL", "finnhub-quote-aapl.json");
+        List<Quote> q = fast(f).getQuotes(AssetCategory.STOCK, List.of(AAPL, MSFT));
+        assertEquals(1, q.size());
+        assertEquals(2, f.count("symbol=MSFT"));
+    }
+
+    @Test
+    void zeroPriceIsNotRetried() throws IOException {
+        FakeFetcher f = new FakeFetcher().on("symbol=AAPL", "finnhub-quote-aapl.json")
+                .on("symbol=MSFT", "finnhub-quote-zero.json");
+        fast(f).getQuotes(AssetCategory.STOCK, List.of(AAPL, MSFT));
+        assertEquals(1, f.count("symbol=MSFT"));
+    }
+
+    @Test
+    void deadNetworkFailsFastInParallelWithOneRetryEach() {
+        List<Asset> assets = Assets.of(AssetCategory.STOCK);
+        FakeFetcher f = new FakeFetcher().latency(300);
+        long start = System.nanoTime();
+        assertThrows(IOException.class, () -> fast(f).getQuotes(AssetCategory.STOCK, assets));
+        long ms = (System.nanoTime() - start) / 1_000_000;
+        assertEquals(20, f.requested.size());
+        // sequential would be 20 x 300 ms = 6 s; parallel is about 2 x 300 ms plus the pause
+        assertTrue(ms < 2500, "dead network should take about two timeouts, took " + ms + " ms");
+    }
+
+    @Test
+    void doesNotLeaveWorkerThreadsBehind() throws Exception {
+        FakeFetcher f = new FakeFetcher().on("symbol=", "finnhub-quote-aapl.json");
+        fast(f).getQuotes(AssetCategory.STOCK, Assets.of(AssetCategory.STOCK));
+        Thread.sleep(300);
+        long leaked = Thread.getAllStackTraces().keySet().stream()
+                .filter(t -> t.isAlive() && t.getName().startsWith("finnhub-fetch")).count();
+        assertEquals(0, leaked);
+    }
 }

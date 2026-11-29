@@ -2,6 +2,8 @@ package com.investapp.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.investapp.api.FinnhubProvider;
+import com.investapp.api.HttpFetcher;
 import com.investapp.api.MarketDataProvider;
 import com.investapp.api.SnapshotStore;
 import com.investapp.model.Asset;
@@ -108,6 +110,25 @@ class MarketServiceTest {
         for (int i = 0; i < 9; i++) assertEquals(PriceSource.LIVE, quotes.get(i).source());
         assertEquals(PriceSource.SNAPSHOT, quotes.get(9).source());
         assertEquals(Assets.of(AssetCategory.STOCK).get(9), quotes.get(9).asset());
+    }
+
+    @Test
+    void realFinnhubPartialFailureKeepsOrderAndFillsSnapshot() {
+        List<Asset> stocks = Assets.of(AssetCategory.STOCK);
+        String failing = "symbol=" + stocks.get(3).apiId() + "&";
+        HttpFetcher fetcher = url -> {
+            if (url.contains(failing)) throw new IOException("down");
+            return "{\"c\":123.45,\"d\":1.0,\"dp\":0.5}";
+        };
+        MarketService s = new MarketService(
+                Map.of(AssetCategory.STOCK, new FinnhubProvider(fetcher, "KEY", clock, 10)),
+                SnapshotStore.loadDefault(), clock);
+        List<Quote> quotes = s.quotes(AssetCategory.STOCK, false);
+        assertEquals(10, quotes.size());
+        for (int i = 0; i < 10; i++) {
+            assertEquals(stocks.get(i), quotes.get(i).asset());
+            assertEquals(i == 3 ? PriceSource.SNAPSHOT : PriceSource.LIVE, quotes.get(i).source());
+        }
     }
 
     @Test

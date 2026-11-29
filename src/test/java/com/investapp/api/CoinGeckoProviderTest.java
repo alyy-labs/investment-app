@@ -42,6 +42,31 @@ class CoinGeckoProviderTest {
     }
 
     @Test
+    void retriesTheBatchCallOnce() throws IOException {
+        FakeFetcher f = new FakeFetcher().on("simple/price", "coingecko-price.json").failFirst("simple/price", 1);
+        List<Asset> assets = List.of(Assets.bySymbol("BTC").orElseThrow(), Assets.bySymbol("ETH").orElseThrow());
+        List<Quote> q = new CoinGeckoProvider(f, CLOCK, 20).getQuotes(AssetCategory.CRYPTO, assets);
+        assertEquals(2, q.size());
+        assertEquals(2, f.requested.size());
+    }
+
+    @Test
+    void givesUpAfterOneRetry() {
+        FakeFetcher f = new FakeFetcher().on("simple/price", "coingecko-price.json").failFirst("simple/price", 5);
+        assertThrows(IOException.class, () -> new CoinGeckoProvider(f, CLOCK, 20)
+                .getQuotes(AssetCategory.CRYPTO, List.of(Assets.bySymbol("BTC").orElseThrow())));
+        assertEquals(2, f.requested.size());
+    }
+
+    @Test
+    void noRetryWhenFirstCallSucceeds() throws IOException {
+        FakeFetcher f = new FakeFetcher().on("simple/price", "coingecko-price.json");
+        new CoinGeckoProvider(f, CLOCK, 20)
+                .getQuotes(AssetCategory.CRYPTO, List.of(Assets.bySymbol("BTC").orElseThrow()));
+        assertEquals(1, f.requested.size());
+    }
+
+    @Test
     void fetchFailureThrows() {
         assertThrows(IOException.class, () -> new CoinGeckoProvider(new FakeFetcher(), CLOCK)
                 .getQuotes(AssetCategory.CRYPTO, List.of(Assets.bySymbol("BTC").orElseThrow())));

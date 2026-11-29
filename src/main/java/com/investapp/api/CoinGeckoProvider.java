@@ -21,11 +21,18 @@ import java.util.stream.Collectors;
 public class CoinGeckoProvider implements MarketDataProvider {
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
     private final HttpFetcher fetcher;
+    private static final long RETRY_PAUSE_MILLIS = 300;
     private final Clock clock;
+    private final long retryPauseMillis;
 
     public CoinGeckoProvider(HttpFetcher fetcher, Clock clock) {
+        this(fetcher, clock, RETRY_PAUSE_MILLIS);
+    }
+
+    CoinGeckoProvider(HttpFetcher fetcher, Clock clock, long retryPauseMillis) {
         this.fetcher = fetcher;
         this.clock = clock;
+        this.retryPauseMillis = retryPauseMillis;
     }
 
     @Override
@@ -35,7 +42,7 @@ public class CoinGeckoProvider implements MarketDataProvider {
                 + "&vs_currencies=usd&include_24hr_change=true";
         JsonObject root;
         try {
-            root = JsonParser.parseString(fetcher.get(url)).getAsJsonObject();
+            root = fetchBatch(url);
         } catch (RuntimeException e) {
             throw new IOException("Bad CoinGecko response", e);
         }
@@ -54,6 +61,21 @@ public class CoinGeckoProvider implements MarketDataProvider {
             throw new IOException("CoinGecko returned no usable quotes");
         }
         return quotes;
+    }
+
+    /** One attempt, then one retry after a short pause if the call or the parse failed. */
+    private JsonObject fetchBatch(String url) throws IOException {
+        try {
+            return JsonParser.parseString(fetcher.get(url)).getAsJsonObject();
+        } catch (IOException | RuntimeException first) {
+            try {
+                Thread.sleep(retryPauseMillis);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IOException("Interrupted");
+            }
+            return JsonParser.parseString(fetcher.get(url)).getAsJsonObject();
+        }
     }
 
     private Quote parse(Asset asset, JsonObject o) {
