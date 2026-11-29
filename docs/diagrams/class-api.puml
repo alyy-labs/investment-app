@@ -23,8 +23,13 @@ package "api" {
   interface MarketDataProvider <<strategy>> {
     +getQuotes(category, assets): List<Quote> throws IOException
   }
-  class FinnhubProvider
-  class CoinGeckoProvider
+  class FinnhubProvider {
+    ~{static} MAX_PARALLEL = 10
+    -fetchWithRetry(asset): Quote
+  }
+  class CoinGeckoProvider {
+    -fetchBatch(url): JsonObject
+  }
   interface NewsProvider {
     +latest(): List<NewsItem> throws IOException
   }
@@ -38,6 +43,7 @@ package "api" {
   }
   class JdkHttpFetcher
   class SnapshotStore {
+    +{static} loadDefault(): SnapshotStore
     +quote(asset): Optional<Quote>
     +news(): List<NewsItem>
     +takenOn(): LocalDate

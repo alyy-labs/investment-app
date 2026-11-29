@@ -9,7 +9,7 @@ actor User
 participant AssetDialog
 participant MarketService
 participant TradingService
-participant Store
+participant "JdbcAccountStore" as Store
 database MySQL
 
 User -> AssetDialog : enter quantity, click Sell
@@ -44,6 +44,6 @@ else sellable
   Store -> MySQL : COMMIT
   Store --> TradingService : Trade
   TradingService --> AssetDialog : Trade
-  AssetDialog --> User : "Sale complete"
+  AssetDialog --> User : "Sold <qty> <symbol>"
 end
 @enduml

@@ -8,7 +8,7 @@ title Sequence - Deposit and Withdraw
 actor User
 participant FundsPanel
 participant FundsService
-participant Store
+participant "JdbcAccountStore" as Store
 database MySQL
 participant "MainFrame" as MF
 

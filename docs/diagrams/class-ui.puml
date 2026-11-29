@@ -23,6 +23,7 @@ class MainFrame <<JFrame>> {
   +tradeCompleted()
   +showLive(updatedAt)
   +showSnapshot(takenOn)
+  +statusBar(): StatusBar
   -logout()
 }
 class MarketPanel <<JPanel>> {
@@ -36,10 +37,17 @@ class AssetDialog <<JDialog>> {
 }
 class HoldingsPanel <<JPanel>> {
   +reload()
+  +detach()
+  +balanceChanged(user)
   +pricesUpdated(category, quotes)
 }
-class FundsPanel <<JPanel>>
-class NewsPanel <<JPanel>>
+class FundsPanel <<JPanel>> {
+  +reload()
+}
+class NewsPanel <<JPanel>> {
+  +loadOnce()
+  +load()
+}
 class StatusBar <<JPanel>>
 class Theme <<utility>>
 class Renderers <<utility>>

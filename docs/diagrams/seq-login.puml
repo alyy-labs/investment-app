@@ -6,11 +6,11 @@ skinparam defaultFontSize 16
 skinparam dpi 110
 title Sequence - Register and Login
 actor User
-participant Login
-participant Register
+participant "LoginFrame" as Login
+participant "RegisterDialog" as Register
 participant AuthService
-participant Hasher
-participant UserDao
+participant "PasswordHasher" as Hasher
+participant "JdbcUserDao" as UserDao
 database MySQL
 participant "MainFrame" as MF
 
@@ -51,7 +51,7 @@ group Login
       Login --> User : show error
     else match
       AuthService --> Login : User
-        Login -> MF : open
+      Login -> MF : open
       MF --> User : main window
     end
   end

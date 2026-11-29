@@ -1,6 +1,11 @@
 package com.investapp.ui;
 
 import com.investapp.Main;
+import com.investapp.api.CoinGeckoProvider;
+import com.investapp.api.FinnhubNewsProvider;
+import com.investapp.api.FinnhubProvider;
+import com.investapp.api.HttpFetcher;
+import com.investapp.api.JdkHttpFetcher;
 import com.investapp.api.MarketDataProvider;
 import com.investapp.api.SnapshotStore;
 import com.investapp.dao.Database;
@@ -45,7 +50,7 @@ import javax.swing.text.JTextComponent;
 /**
  * Dev-only launcher for screenshot checks (test scope, never shipped). It drives the real windows by component
  * name, the way a user would type and click. Usage (exec:java, classpathScope=test): mode = login-error |
- * register-mismatch | register-and-login | main | logout | market | snapshot | crypto | task12 | news | news-snapshot. For
+ * register-mismatch | register-and-login | main | logout | market | snapshot | crypto | task12 | news | news-snapshot | task17 | task17-offline | task17-timing. For
  * market/snapshot/task12/news the second argument is the screenshot directory; snapshot runs with every price provider
  * failing, as if offline. task12 registers a fresh user (third argument, default preview12) and runs the Holdings/Funds
  * checks. news opens the News tab; news-snapshot does the same with only the news provider failing.
@@ -55,13 +60,18 @@ public final class UiPreview {
 
     public static void main(String[] args) throws Exception {
         String mode = args.length > 0 ? args[0] : "main";
-        SwingUtilities.invokeAndWait(Theme::install);
         AppConfig config = AppConfig.load(Path.of("config.properties"));
+        if (mode.equals("task17-timing")) {
+            task17Timing(config.finnhubKey());
+            System.exit(0);
+        }
+        SwingUtilities.invokeAndWait(Theme::install);
         Database db = new Database(config.dbUrl(), config.dbUser(), config.dbPassword());
         AppContext real = Main.buildContext(config, db);
         AppContext ctx = switch (mode) {
             case "snapshot" -> offline(real);
             case "news-snapshot" -> newsOffline(real);
+            case "task17-offline" -> withFetcher(real, config.finnhubKey(), THROWING);
             default -> real;
         };
 
@@ -80,6 +90,23 @@ public final class UiPreview {
                 shots = new File(args.length > 1 ? args[1] : ".");
                 try {
                     task12(ctx, db, args.length > 2 ? args[2] : "preview12");
+                } finally {
+                    System.exit(0);
+                }
+            }
+            case "task17", "task17-offline", "task17-zero" -> {
+                shots = new File(args.length > 1 ? args[1] : ".");
+                String user = args.length > 2 ? args[2] : "demo17";
+                try {
+                    if (mode.equals("task17")) {
+                        task17(ctx, db, user);
+                    } else if (mode.equals("task17-zero")) {
+                        task17Zero(user);
+                    } else {
+                        task17Offline(ctx, db, user);
+                    }
+                } catch (Throwable t) {
+                    t.printStackTrace(System.out);
                 } finally {
                     System.exit(0);
                 }
@@ -523,6 +550,344 @@ public final class UiPreview {
         shoot(mf, "task12-holdings-realised");
     }
 
+    // ---------------------------------------------------------------- task 17: full manual demo checklist
+
+    /** Every HTTP call fails at once, as with no network (DNS failure / connection refused). */
+    private static final HttpFetcher THROWING = url -> {
+        throw new IOException("network down (task17)");
+    };
+
+    /** The real providers (with their parallel fetch and retry) on top of {@code http}; DB-backed services kept. */
+    private static AppContext withFetcher(AppContext c, String key, HttpFetcher http) {
+        Clock clock = Clock.systemDefaultZone();
+        SnapshotStore snapshot = SnapshotStore.loadDefault();
+        MarketDataProvider finnhub = new FinnhubProvider(http, key, clock);
+        Map<AssetCategory, MarketDataProvider> providers = new EnumMap<>(AssetCategory.class);
+        providers.put(AssetCategory.STOCK, finnhub);
+        providers.put(AssetCategory.ETF, finnhub);
+        providers.put(AssetCategory.COMMODITY, finnhub);
+        providers.put(AssetCategory.CRYPTO, new CoinGeckoProvider(http, clock));
+        return new AppContext(c.authService, c.fundsService, c.tradingService, c.portfolioService,
+                new MarketService(providers, snapshot, clock), new NewsService(new FinnhubNewsProvider(http, key),
+                        snapshot), c.userDao);
+    }
+
+    /** Checklist steps 1-7 and 9 against live data: register, deposit, buy x4, partial sell, P&L, bad withdraw, News. */
+    private static void task17(AppContext ctx, Database db, String user) throws Exception {
+        String pass = "demo17pass";
+        System.out.println("STEP 1 register " + user);
+        SwingUtilities.invokeLater(() -> button(top(), "createAccount").doClick());
+        RegisterDialog reg = waitFor(() -> top() instanceof RegisterDialog d ? d : null, 5000);
+        onEdt(() -> {
+            text(reg, "fullName").setText("Demo Seventeen");
+            text(reg, "username").setText(user);
+            text(reg, "password").setText(pass);
+            text(reg, "confirm").setText(pass);
+            button(reg, "create").doClick();
+        });
+        waitFor(() -> top() instanceof LoginFrame ? Boolean.TRUE : null, 8000);
+        onEdt(() -> System.out.println("  register message: '" + label(top(), "message") + "'"));
+        login(user, pass);
+        MainFrame mf = waitFor(() -> top() instanceof MainFrame m ? m : null, 8000);
+        long userId = ctx.currentUser().id();
+        System.out.println("  logged in, user id " + userId + ", users.balance=" + balance(db, userId));
+        waitLoaded(mf);
+        JTabbedPane tabs = (JTabbedPane) find(mf, "tabs");
+        JTabbedPane cats = (JTabbedPane) find(mf, "categories");
+        MarketPanel market = (MarketPanel) find(mf, "market");
+        HoldingsPanel holdings = (HoldingsPanel) find(mf, "holdings");
+        JTable htable = (JTable) find(mf, "holdingsTable");
+
+        System.out.println("STEP 2 deposit 20000");
+        onEdt(() -> tabs.setSelectedIndex(2));
+        onEdt(() -> {
+            text(mf, "amount").setText("20000");
+            button(mf, "deposit").doClick();
+        });
+        waitFor(() -> label(mf, "fundsMessage").isBlank() ? null : Boolean.TRUE, 10000);
+        Thread.sleep(800);
+        onEdt(() -> System.out.println("  message '" + label(mf, "fundsMessage") + "' | header: "
+                + label(mf, "balance")));
+        System.out.println("  users.balance=" + balance(db, userId));
+        Thread.sleep(1100);
+
+        System.out.println("STEP 3 buy one asset in each category");
+        String[][] buys = {{"AAPL", "2"}, {"GLD", "3"}, {"SPY", "1"}, {"ETH", "0.5"}};
+        String[] names = {"stocks", "commodities", "etfs", "crypto"};
+        onEdt(() -> tabs.setSelectedIndex(0));
+        for (int i = 0; i < 4; i++) {
+            int idx = i;
+            onEdt(() -> cats.setSelectedIndex(idx));
+            waitLoaded(mf);
+            onEdt(() -> {
+                JTable t = (JTable) find(mf, "table-" + market.selected().name());
+                System.out.println("  tab " + cats.getTitleAt(idx) + ": rows=" + t.getRowCount() + " | status: "
+                        + mf.statusBar().text());
+            });
+            shoot(mf, "task17-market-" + names[i]);
+            JTable t = (JTable) find(mf, "table-" + market.selected().name());
+            String sym = buys[i][0];
+            SwingUtilities.invokeLater(() -> market.open(t, rowOf(t, sym)));
+            AssetDialog d = waitFor(() -> top() instanceof AssetDialog x ? x : null, 5000);
+            trade(d, buys[i][1], "buy");
+            System.out.println("  bought " + buys[i][1] + " " + sym + ": db row " + lastTrade(db, userId));
+            Thread.sleep(1100);
+        }
+
+        // Crypto trades 24/7, but CoinGecko only moves its price about once a minute: wait so the sell sees a new one.
+        System.out.println("  waiting 65 s for a new crypto price");
+        Thread.sleep(65000);
+        System.out.println("STEP 4 partially sell: 0.2 of the 0.5 ETH, from the Holdings row");
+        onEdt(() -> tabs.setSelectedIndex(1));
+        waitFor(() -> htable.getRowCount() == 4 ? Boolean.TRUE : null, 10000);
+        Thread.sleep(500);
+        SwingUtilities.invokeLater(() -> holdings.open(rowOf(htable, "ETH")));
+        AssetDialog sellDialog = waitFor(() -> top() instanceof AssetDialog d ? d : null, 5000);
+        Thread.sleep(1200);
+        onEdt(() -> System.out.println("  dialog: " + label(sellDialog, "owned")));
+        trade(sellDialog, "0.2", "sell");
+        System.out.println("  sold: db row " + lastTrade(db, userId));
+        Thread.sleep(2000);
+
+        System.out.println("STEP 5 Holdings and realised P&L");
+        BigDecimal buyEth = decimal(db, "SELECT unit_price FROM transactions WHERE user_id = ? AND symbol = 'ETH' "
+                + "AND side = 'BUY' ORDER BY id DESC LIMIT 1", userId);
+        BigDecimal sellEth = decimal(db, "SELECT unit_price FROM transactions WHERE user_id = ? AND symbol = 'ETH' "
+                + "AND side = 'SELL' ORDER BY id DESC LIMIT 1", userId);
+        String expected = Renderers.signedMoney(Money.cents(sellEth.subtract(buyEth).multiply(new BigDecimal("0.2"))));
+        System.out.println("  ETH buy " + buyEth + ", sell " + sellEth + " -> expected realised " + expected);
+        onEdt(() -> {
+            for (int r = 0; r < htable.getRowCount(); r++) {
+                System.out.println("  " + row(htable, r));
+            }
+            int eth = rowOf(htable, "ETH");
+            System.out.println("  " + footer(mf));
+            System.out.println("  CHECK ETH qty==0.3: " + (((BigDecimal) htable.getValueAt(eth, 2))
+                    .compareTo(new BigDecimal("0.3")) == 0) + " | avg==buy: "
+                    + (((BigDecimal) htable.getValueAt(eth, 3)).compareTo(buyEth) == 0)
+                    + " | realised label==expected: " + label(mf, "realised").equals(expected));
+        });
+        shoot(mf, "task17-holdings");
+
+        System.out.println("STEP 6 withdraw more than the balance");
+        onEdt(() -> tabs.setSelectedIndex(2));
+        Thread.sleep(1000);
+        shoot(mf, "task17-funds");
+        BigDecimal balBefore = balance(db, userId);
+        long transfersBefore = decimal(db, "SELECT COUNT(*) FROM fund_transfers WHERE user_id = ?", userId)
+                .longValue();
+        onEdt(() -> {
+            text(mf, "amount").setText("999999");
+            button(mf, "withdraw").doClick();
+        });
+        waitFor(() -> label(mf, "fundsMessage").equals("Insufficient balance")
+                || label(mf, "fundsMessage").startsWith("Withdrew") ? Boolean.TRUE : null, 10000);
+        Thread.sleep(500);
+        BigDecimal balAfter = balance(db, userId);
+        long transfersAfter = decimal(db, "SELECT COUNT(*) FROM fund_transfers WHERE user_id = ?", userId)
+                .longValue();
+        onEdt(() -> System.out.println("  withdraw 999999 -> '" + label(mf, "fundsMessage") + "' | CHECK exact: "
+                + label(mf, "fundsMessage").equals("Insufficient balance")));
+        System.out.println("  users.balance " + balBefore + " -> " + balAfter + ", fund_transfers " + transfersBefore
+                + " -> " + transfersAfter + " | CHECK unchanged: " + (balBefore.compareTo(balAfter) == 0
+                && transfersBefore == transfersAfter));
+        shoot(mf, "task17-funds-rejected");
+
+        System.out.println("STEP 7 News");
+        onEdt(() -> tabs.setSelectedIndex(3));
+        Thread.sleep(200);
+        waitFor(() -> find(mf, "newsLoading").isVisible() ? null : Boolean.TRUE, 30000);
+        Thread.sleep(500);
+        onEdt(() -> {
+            JList<?> list = (JList<?>) find(mf, "newsList");
+            System.out.println("  news rows=" + list.getModel().getSize() + " | note: '" + label(mf, "newsNote")
+                    + "' | status: " + mf.statusBar().text());
+            for (int i = 0; i < Math.min(3, list.getModel().getSize()); i++) {
+                com.investapp.model.NewsItem n = (com.investapp.model.NewsItem) list.getModel().getElementAt(i);
+                System.out.println("    " + n.headline() + " | " + n.source());
+            }
+        });
+        shoot(mf, "task17-news");
+
+        System.out.println("STEP 9 balance check (live part)");
+        balanceCheck(db, userId);
+    }
+
+    /** SDS M-5 and M-6: a fresh $0 user sees the deposit hint, can still open a dialog, then logs out. */
+    private static void task17Zero(String user) throws Exception {
+        String pass = "demo17pass";
+        SwingUtilities.invokeLater(() -> button(top(), "createAccount").doClick());
+        RegisterDialog reg = waitFor(() -> top() instanceof RegisterDialog d ? d : null, 5000);
+        onEdt(() -> {
+            text(reg, "fullName").setText("Demo Zero");
+            text(reg, "username").setText(user);
+            text(reg, "password").setText(pass);
+            text(reg, "confirm").setText(pass);
+            button(reg, "create").doClick();
+        });
+        waitFor(() -> top() instanceof LoginFrame ? Boolean.TRUE : null, 8000);
+        login(user, pass);
+        MainFrame mf = waitFor(() -> top() instanceof MainFrame m ? m : null, 8000);
+        waitLoaded(mf);
+        onEdt(() -> System.out.println("M-6 header: " + label(mf, "balance") + " | funds hint visible="
+                + find(mf, "fundsHint").isVisible()));
+        shoot(mf, "task17-zero-balance");
+        MarketPanel market = (MarketPanel) find(mf, "market");
+        JTable stocks = (JTable) find(mf, "table-STOCK");
+        SwingUtilities.invokeLater(() -> market.open(stocks, rowOf(stocks, "AAPL")));
+        AssetDialog d = waitFor(() -> top() instanceof AssetDialog x ? x : null, 15000);
+        Thread.sleep(1000);
+        onEdt(() -> System.out.println("M-6 dialog opened: " + d.isShowing() + " | " + label(d, "owned")));
+        onEdt(() -> button(d, "close").doClick());
+        Thread.sleep(500);
+        onEdt(() -> button(mf, "logout").doClick());
+        Thread.sleep(800);
+        onEdt(() -> System.out.println("M-5 after logout: top=" + top().getClass().getSimpleName()
+                + ", main window showing=" + mf.isShowing()));
+    }
+
+    /** Checklist step 8 (and 9 again): every HTTP call throws; Refresh shows the snapshot; a trade still works. */
+    private static void task17Offline(AppContext ctx, Database db, String user) throws Exception {
+        System.out.println("STEP 8 offline: every HttpFetcher call throws");
+        login(user, "demo17pass");
+        MainFrame mf = waitFor(() -> top() instanceof MainFrame m ? m : null, 8000);
+        long userId = ctx.currentUser().id();
+        waitLoaded(mf);
+        String expectedStatus = StatusBar.snapshotText(ctx.marketService.snapshotTakenOn());
+        onEdt(() -> System.out.println("  after login: status '" + mf.statusBar().text() + "'"));
+        long t0 = System.nanoTime();
+        onEdt(() -> ((AbstractButton) find(mf, "refresh")).doClick());
+        Thread.sleep(50);
+        waitFor(() -> find(mf, "loading").isVisible() ? null : Boolean.TRUE, 60000);
+        long uiMillis = (System.nanoTime() - t0) / 1_000_000;
+        Thread.sleep(300);
+        onEdt(() -> {
+            JTable t = (JTable) find(mf, "table-STOCK");
+            System.out.println("  Refresh on Stocks took ~" + uiMillis + " ms (UI, incl. 50 ms poll start) | status '"
+                    + mf.statusBar().text() + "' | CHECK == '" + expectedStatus + "': "
+                    + mf.statusBar().text().equals(expectedStatus) + " | MSFT row price " + t.getValueAt(rowOf(t,
+                            "MSFT"), 2));
+        });
+        shoot(mf, "task17-offline-status");
+
+        BigDecimal snapMsft = SnapshotStore.loadDefault().quote(com.investapp.model.Assets.bySymbol("MSFT")
+                .orElseThrow()).orElseThrow().price();
+        JTable stocks = (JTable) find(mf, "table-STOCK");
+        MarketPanel market = (MarketPanel) find(mf, "market");
+        SwingUtilities.invokeLater(() -> market.open(stocks, rowOf(stocks, "MSFT")));
+        AssetDialog d = waitFor(() -> top() instanceof AssetDialog x ? x : null, 15000);
+        Thread.sleep(1200);
+        onEdt(() -> System.out.println("  dialog price " + label(d, "price") + " | " + label(d, "owned")));
+        shoot(d, "task17-offline-dialog");
+        trade(d, "1", "buy");
+        Thread.sleep(1500);
+        BigDecimal unit = decimal(db, "SELECT unit_price FROM transactions WHERE user_id = ? ORDER BY id DESC LIMIT 1",
+                userId);
+        System.out.println("  bought 1 MSFT offline: db row " + lastTrade(db, userId) + " | snapshot MSFT " + snapMsft
+                + " | CHECK unit_price == snapshot: " + (unit.compareTo(snapMsft) == 0));
+        JTabbedPane tabs = (JTabbedPane) find(mf, "tabs");
+        onEdt(() -> tabs.setSelectedIndex(1));
+        Thread.sleep(1500);
+        onEdt(() -> System.out.println("  holdings rows=" + ((JTable) find(mf, "holdingsTable")).getRowCount()
+                + " | " + footer(mf) + " | status '" + mf.statusBar().text() + "'"));
+        shoot(mf, "task17-offline-holdings");
+        onEdt(() -> tabs.setSelectedIndex(3));
+        Thread.sleep(200);
+        waitFor(() -> find(mf, "newsLoading").isVisible() ? null : Boolean.TRUE, 30000);
+        Thread.sleep(500);
+        onEdt(() -> System.out.println("  offline news rows=" + ((JList<?>) find(mf, "newsList")).getModel().getSize()
+                + " | note '" + label(mf, "newsNote") + "' | status '" + mf.statusBar().text() + "'"));
+        shoot(mf, "task17-offline-news");
+
+        System.out.println("STEP 9 balance check (final)");
+        balanceCheck(db, userId);
+    }
+
+    /** Wall time of one Finnhub tab (10 stocks) and of one dialog quote, with failing and with hanging HTTP. */
+    private static void task17Timing(String key) throws Exception {
+        SnapshotStore snapshot = SnapshotStore.loadDefault();
+        com.investapp.model.Asset aapl = com.investapp.model.Assets.bySymbol("AAPL").orElseThrow();
+        // A local socket that accepts connections and never answers: the real JdkHttpFetcher then waits for its own
+        // 5 s request timeout, as on a network that drops packets. No real outage is involved.
+        java.net.ServerSocket hole = new java.net.ServerSocket(0, 200, java.net.InetAddress.getLoopbackAddress());
+        List<java.net.Socket> held = new java.util.concurrent.CopyOnWriteArrayList<>();
+        Thread acceptor = new Thread(() -> {
+            try {
+                while (true) {
+                    held.add(hole.accept());
+                }
+            } catch (IOException ignored) {
+                // closed
+            }
+        });
+        acceptor.setDaemon(true);
+        acceptor.start();
+        JdkHttpFetcher jdk = new JdkHttpFetcher();
+        String holeUrl = "http://127.0.0.1:" + hole.getLocalPort() + "/quote";
+        HttpFetcher hanging = url -> jdk.get(holeUrl);
+        Map<String, HttpFetcher> fetchers = new java.util.LinkedHashMap<>();
+        fetchers.put("throws immediately", THROWING);
+        fetchers.put("hangs until JdkHttpFetcher 5 s timeout", hanging);
+        for (Map.Entry<String, HttpFetcher> e : fetchers.entrySet()) {
+            Map<AssetCategory, MarketDataProvider> providers = new EnumMap<>(AssetCategory.class);
+            providers.put(AssetCategory.STOCK, new FinnhubProvider(e.getValue(), key, Clock.systemDefaultZone()));
+            MarketService ms = new MarketService(providers, snapshot, Clock.systemDefaultZone());
+            long t0 = System.nanoTime();
+            List<Quote> q = ms.quotes(AssetCategory.STOCK, true);
+            long tab = (System.nanoTime() - t0) / 1_000_000;
+            long t1 = System.nanoTime();
+            Quote one = ms.freshQuote(aapl);
+            long dialog = (System.nanoTime() - t1) / 1_000_000;
+            System.out.println("TIMING " + e.getKey() + ": Stocks tab (10 symbols) " + tab + " ms, " + q.size()
+                    + " quotes, all snapshot=" + q.stream().allMatch(x -> x.source()
+                            == com.investapp.model.PriceSource.SNAPSHOT) + " | dialog freshQuote(AAPL) " + dialog
+                    + " ms, source " + one.source());
+        }
+        System.out.println("hanging connections accepted: " + held.size());
+        hole.close();
+    }
+
+    /** users.balance must equal balance_after of the newest row across transactions and fund_transfers. */
+    private static void balanceCheck(Database db, long userId) throws Exception {
+        BigDecimal balance = balance(db, userId);
+        System.out.println("  users.balance=" + balance);
+        String newest = "SELECT src, balance_after, created_at, id FROM ("
+                + "SELECT 'transactions' src, balance_after, created_at, id FROM transactions WHERE user_id = ? "
+                + "UNION ALL SELECT 'fund_transfers', balance_after, created_at, id FROM fund_transfers "
+                + "WHERE user_id = ?) x ORDER BY created_at DESC LIMIT 3";
+        try (Connection c = db.connect(); PreparedStatement ps = c.prepareStatement(newest)) {
+            ps.setLong(1, userId);
+            ps.setLong(2, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                boolean first = true;
+                while (rs.next()) {
+                    System.out.println("  newest " + rs.getString(1) + "#" + rs.getLong(4) + " " + rs.getTimestamp(3)
+                            + " balance_after=" + rs.getBigDecimal(2));
+                    if (first) {
+                        System.out.println("  CHECK users.balance == newest balance_after: "
+                                + (rs.getBigDecimal(2).compareTo(balance) == 0));
+                        first = false;
+                    }
+                }
+            }
+        }
+    }
+
+    private static String lastTrade(Database db, long userId) throws Exception {
+        String sql = "SELECT id, side, symbol, category, quantity, unit_price, total, balance_after, created_at "
+                + "FROM transactions WHERE user_id = ? ORDER BY id DESC LIMIT 1";
+        try (Connection c = db.connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return "#" + rs.getLong(1) + " " + rs.getString(2) + " " + rs.getBigDecimal(5).stripTrailingZeros()
+                        .toPlainString() + " " + rs.getString(3) + " (" + rs.getString(4) + ") @ " + rs.getBigDecimal(6)
+                        + " total " + rs.getBigDecimal(7) + " balance_after " + rs.getBigDecimal(8) + " at "
+                        + rs.getTimestamp(9);
+            }
+        }
+    }
+
     /** Types {@code qty} in an open asset dialog, presses Buy or Sell, confirms, and dismisses the success message. */
     private static void trade(AssetDialog dialog, String qty, String side) throws Exception {
         Thread.sleep(800);
@@ -627,7 +992,22 @@ public final class UiPreview {
         });
         Thread.sleep(400);
         File f = new File(shots, name + ".png");
-        ImageIO.write(new Robot().createScreenCapture(bounds.get()), "png", f);
+        if (Boolean.getBoolean("shoot.paint")) {
+            // Paint the window's own Swing content: immune to other windows (e.g. an OS prompt) covering it.
+            AtomicReference<java.awt.image.BufferedImage> img = new AtomicReference<>();
+            onEdt(() -> {
+                javax.swing.JRootPane root = ((javax.swing.RootPaneContainer) w).getRootPane();
+                java.awt.image.BufferedImage b = new java.awt.image.BufferedImage(root.getWidth(), root.getHeight(),
+                        java.awt.image.BufferedImage.TYPE_INT_RGB);
+                java.awt.Graphics2D g = b.createGraphics();
+                root.paint(g);
+                g.dispose();
+                img.set(b);
+            });
+            ImageIO.write(img.get(), "png", f);
+        } else {
+            ImageIO.write(new Robot().createScreenCapture(bounds.get()), "png", f);
+        }
         System.out.println("screenshot " + f.getAbsolutePath());
     }
 
