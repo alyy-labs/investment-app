@@ -119,7 +119,7 @@ public class AssetDialog extends JDialog implements PriceListener {
 
     static String confirmText(TradeSide side, BigDecimal qty, String symbol, BigDecimal unitPrice) {
         String verb = side == TradeSide.BUY ? "Buy" : "Sell";
-        return verb + " " + plain(qty) + " " + symbol + " at " + Money.format(unitPrice) + " for "
+        return verb + " " + plain(qty) + " " + symbol + " at " + Money.formatPrice(unitPrice) + " for "
                 + Money.format(TradingService.totalFor(qty, unitPrice)) + "?";
     }
 
@@ -197,14 +197,14 @@ public class AssetDialog extends JDialog implements PriceListener {
     }
 
     private void showQuote() {
-        price.setText(Money.format(quote.price()));
+        price.setText(Money.formatPrice(quote.price()));
         BigDecimal ch = quote.change();
         BigDecimal pct = quote.changePercent();
         if (ch == null || pct == null) {
             change.setText(" ");
         } else {
-            change.setText(Renderers.signedMoney(ch) + "  (" + Money.percent(pct) + ")");
-            int sign = Money.cents(ch).signum();
+            change.setText(Money.signedPrice(ch) + "  (" + Money.percent(pct) + ")");
+            int sign = Money.roundPrice(ch).signum();
             change.setForeground(sign > 0 ? Theme.GAIN : sign < 0 ? Theme.LOSS : Theme.MUTED);
         }
         inputChanged();

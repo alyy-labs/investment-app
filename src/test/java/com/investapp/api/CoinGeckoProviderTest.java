@@ -32,6 +32,16 @@ class CoinGeckoProviderTest {
     }
 
     @Test
+    void subDollarCoinKeepsSubCentChange() throws IOException {
+        HttpFetcher f = url -> "{\"dogecoin\":{\"usd\":0.0612,\"usd_24h_change\":-1.37}}";
+        Quote doge = new CoinGeckoProvider(f, CLOCK)
+                .getQuotes(AssetCategory.CRYPTO, List.of(Assets.bySymbol("DOGE").orElseThrow())).get(0);
+        // 0.0612 - 0.0612/0.9863 = -0.000850086..., kept to 8 decimals
+        assertEquals(new BigDecimal("-0.00085009"), doge.change());
+        assertEquals(new BigDecimal("-1.37"), doge.changePercent());
+    }
+
+    @Test
     void fetchFailureThrows() {
         assertThrows(IOException.class, () -> new CoinGeckoProvider(new FakeFetcher(), CLOCK)
                 .getQuotes(AssetCategory.CRYPTO, List.of(Assets.bySymbol("BTC").orElseThrow())));

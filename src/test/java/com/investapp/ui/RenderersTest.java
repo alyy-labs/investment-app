@@ -43,6 +43,32 @@ class RenderersTest {
     }
 
     @Test
+    void priceShowsSubDollarDecimalsRightAligned() {
+        JLabel l = render(Renderers.price(), new BigDecimal("0.0612345"));
+        assertEquals("$0.0612345", l.getText());
+        assertEquals(SwingConstants.RIGHT, l.getHorizontalAlignment());
+        assertEquals("$1,234.50", render(Renderers.price(), new BigDecimal("1234.5")).getText());
+        assertEquals("", render(Renderers.price(), null).getText());
+    }
+
+    @Test
+    void pnlPriceColoursSubCentChanges() {
+        TableCellRenderer r = Renderers.pnlPrice();
+        JLabel loss = render(r, new BigDecimal("-0.0012"));
+        assertEquals("-$0.0012", loss.getText());
+        assertEquals(Theme.LOSS, loss.getForeground());
+
+        JLabel gain = render(r, new BigDecimal("19.07"));
+        assertEquals("+$19.07", gain.getText());
+        assertEquals(Theme.GAIN, gain.getForeground());
+
+        JLabel zero = render(r, BigDecimal.ZERO);
+        assertEquals("$0.00", zero.getText());
+        assertNotEquals(Theme.GAIN, zero.getForeground());
+        assertNotEquals(Theme.LOSS, zero.getForeground());
+    }
+
+    @Test
     void pnlPercentHasSign() {
         assertEquals("-0.50%", render(Renderers.pnlPercent(), new BigDecimal("-0.5")).getText());
     }

@@ -15,22 +15,32 @@ public final class Renderers {
 
     /** $1,234.56 / -$5.00. */
     public static TableCellRenderer money() {
-        return new NumberRenderer(Money::format, false);
+        return new NumberRenderer(Money::format, null);
+    }
+
+    /** Unit price with enough decimals for sub-$1 assets: $1,234.50, $0.0612345. */
+    public static TableCellRenderer price() {
+        return new NumberRenderer(Money::formatPrice, null);
     }
 
     /** +$12.30 in GAIN, -$5.00 in LOSS, $0.00 uncoloured. For P&L amounts only. */
     public static TableCellRenderer pnl() {
-        return new NumberRenderer(Renderers::signedMoney, true);
+        return new NumberRenderer(Renderers::signedMoney, v -> Money.cents(v).signum());
+    }
+
+    /** A per-unit price change at price precision: +$2.96 / -$0.0012, coloured like {@link #pnl()}. */
+    public static TableCellRenderer pnlPrice() {
+        return new NumberRenderer(Money::signedPrice, v -> Money.roundPrice(v).signum());
     }
 
     /** +0.81% in GAIN, -0.50% in LOSS. For P&L percentages only. */
     public static TableCellRenderer pnlPercent() {
-        return new NumberRenderer(Money::percent, true);
+        return new NumberRenderer(Money::percent, v -> Money.cents(v).signum());
     }
 
     /** Quantity without trailing zeros, e.g. 0.5 or 12. */
     public static TableCellRenderer quantity() {
-        return new NumberRenderer(v -> v.stripTrailingZeros().toPlainString(), false);
+        return new NumberRenderer(v -> v.stripTrailingZeros().toPlainString(), null);
     }
 
     static String signedMoney(BigDecimal v) {
@@ -40,11 +50,12 @@ public final class Renderers {
 
     private static final class NumberRenderer extends DefaultTableCellRenderer {
         private final Function<BigDecimal, String> format;
-        private final boolean colourBySign;
+        private final Function<BigDecimal, Integer> sign;
 
-        NumberRenderer(Function<BigDecimal, String> format, boolean colourBySign) {
+        /** {@code sign} gives the sign used for GAIN/LOSS colour, or is null for an uncoloured column. */
+        NumberRenderer(Function<BigDecimal, String> format, Function<BigDecimal, Integer> sign) {
             this.format = format;
-            this.colourBySign = colourBySign;
+            this.sign = sign;
             setHorizontalAlignment(SwingConstants.RIGHT);
         }
 
@@ -59,11 +70,11 @@ public final class Renderers {
                 return this;
             }
             setText(format.apply(v));
-            if (colourBySign) {
-                int sign = Money.cents(v).signum();
-                if (sign > 0) {
+            if (sign != null) {
+                int s = sign.apply(v);
+                if (s > 0) {
                     setForeground(Theme.GAIN);
-                } else if (sign < 0) {
+                } else if (s < 0) {
                     setForeground(Theme.LOSS);
                 }
             }

@@ -21,6 +21,12 @@ class AssetDialogTest {
     }
 
     @Test
+    void confirmTextShowsSubDollarPriceMatchingTotal() {
+        assertEquals("Buy 1000 DOGE at $0.0612345 for $61.23?",
+                AssetDialog.confirmText(TradeSide.BUY, new BigDecimal("1000"), "DOGE", new BigDecimal("0.0612345")));
+    }
+
+    @Test
     void successTexts() {
         assertEquals("Bought 2 AAPL", AssetDialog.successText(TradeSide.BUY, new BigDecimal("2.000"), "AAPL"));
         assertEquals("Sold 10 AAPL", AssetDialog.successText(TradeSide.SELL, new BigDecimal("1E+1"), "AAPL"));

@@ -44,9 +44,9 @@ public class AppContext {
     }
 
     /**
-     * Re-reads the current user (and so the balance) from the database. Blocks: call it off the EDT. If the user
-     * logs out (or someone else logs in) while the read is running, the fresh copy is returned but not stored, so a
-     * late refresh can never log the old user back in.
+     * Re-reads the current user (and so the balance) from the database. Blocks: call it off the EDT. The fresh copy
+     * is stored only if the same user is still logged in, so a refresh that finishes after logout (or after someone
+     * else logs in) can never bring the old user back; overlapping refreshes of the same user both store.
      */
     public User refreshUser() {
         User u = currentUser.get();
@@ -55,7 +55,7 @@ public class AppContext {
         }
         User fresh = userDao.findById(u.id())
                 .orElseThrow(() -> new IllegalStateException("User " + u.username() + " no longer exists"));
-        currentUser.compareAndSet(u, fresh);
+        currentUser.updateAndGet(cur -> cur != null && cur.id() == fresh.id() ? fresh : cur);
         return fresh;
     }
 }

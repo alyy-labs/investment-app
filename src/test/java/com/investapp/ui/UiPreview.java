@@ -41,7 +41,7 @@ import javax.swing.text.JTextComponent;
 /**
  * Dev-only launcher for screenshot checks (test scope, never shipped). It drives the real windows by component
  * name, the way a user would type and click. Usage (exec:java, classpathScope=test): mode = login-error |
- * register-mismatch | register-and-login | main | logout | market | snapshot. For market/snapshot the second argument
+ * register-mismatch | register-and-login | main | logout | market | snapshot | crypto. For market/snapshot the second argument
  * is the screenshot directory; snapshot runs with every price provider failing, as if offline.
  */
 public final class UiPreview {
@@ -62,6 +62,24 @@ public final class UiPreview {
                 shots = new File(args.length > 1 ? args[1] : ".");
                 try {
                     market(ctx, db, mode, args.length > 3 ? args[2] : "demo", args.length > 3 ? args[3] : "demo123");
+                } finally {
+                    System.exit(0);
+                }
+            }
+            case "crypto" -> {
+                shots = new File(args.length > 1 ? args[1] : ".");
+                try {
+                    login("demo", "demo123");
+                    MainFrame mf = waitFor(() -> top() instanceof MainFrame m ? m : null, 8000);
+                    onEdt(() -> ((JTabbedPane) find(mf, "categories")).setSelectedIndex(3));
+                    waitLoaded(mf);
+                    onEdt(() -> {
+                        JTable t = (JTable) find(mf, "table-CRYPTO");
+                        int row = rowOf(t, "DOGE");
+                        System.out.println("DOGE price=" + t.getValueAt(row, 2) + " change=" + t.getValueAt(row, 3)
+                                + " | status: " + mf.statusBar().text());
+                    });
+                    shoot(mf, "task11-fix-crypto");
                 } finally {
                     System.exit(0);
                 }

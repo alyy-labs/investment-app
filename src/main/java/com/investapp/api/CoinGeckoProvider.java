@@ -7,6 +7,7 @@ import com.investapp.model.Asset;
 import com.investapp.model.AssetCategory;
 import com.investapp.model.PriceSource;
 import com.investapp.model.Quote;
+import com.investapp.util.Money;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -73,8 +74,11 @@ public class CoinGeckoProvider implements MarketDataProvider {
         JsonElement c = o.get("usd_24h_change");
         BigDecimal pct = c == null || c.isJsonNull() ? BigDecimal.ZERO : c.getAsBigDecimal();
         BigDecimal divisor = BigDecimal.ONE.add(pct.divide(HUNDRED, MathContext.DECIMAL64));
-        BigDecimal change = price.subtract(price.divide(divisor, MathContext.DECIMAL64))
-                .setScale(2, RoundingMode.HALF_UP);
+        BigDecimal rawChange = price.subtract(price.divide(divisor, MathContext.DECIMAL64));
+        // Keep the change at the price's precision: a sub-$1 coin moves by fractions of a cent.
+        BigDecimal change = price.compareTo(BigDecimal.ONE) >= 0
+                ? rawChange.setScale(2, RoundingMode.HALF_UP)
+                : Money.roundPrice(rawChange);
         return new Quote(asset, price, change, pct.setScale(2, RoundingMode.HALF_UP),
                 Instant.now(clock), PriceSource.LIVE);
     }

@@ -134,8 +134,8 @@ public class MarketPanel extends JPanel implements PriceListener {
         TableColumnModel cols = table.getColumnModel();
         cols.getColumn(0).setPreferredWidth(90);
         cols.getColumn(1).setPreferredWidth(280);
-        cols.getColumn(2).setCellRenderer(Renderers.money());
-        cols.getColumn(3).setCellRenderer(Renderers.pnl());
+        cols.getColumn(2).setCellRenderer(Renderers.price());
+        cols.getColumn(3).setCellRenderer(Renderers.pnlPrice());
         cols.getColumn(4).setCellRenderer(Renderers.pnlPercent());
 
         table.addMouseListener(new MouseAdapter() {
