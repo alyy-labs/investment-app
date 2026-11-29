@@ -52,9 +52,13 @@ cp config.example.properties config.properties      # Windows: copy config.examp
 ```properties
 db.url=jdbc:mysql://localhost:3306/investapp
 db.user=root
-db.password=CHANGE_ME          # your MySQL password
-finnhub.key=CHANGE_ME          # the key from step 1
+# your MySQL password
+db.password=CHANGE_ME
+# the key from step 1
+finnhub.key=CHANGE_ME
 ```
+
+Keep comments on their own lines: in a `.properties` file a `#` after a value becomes part of the value.
 
 `config.properties` holds secrets, so it is listed in `.gitignore`. Never commit it. The app reads it from the
 **current working directory**, so start the app from the project folder (or put the file next to the jar).
