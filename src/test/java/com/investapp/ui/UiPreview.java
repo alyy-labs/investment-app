@@ -5,8 +5,10 @@ import com.investapp.api.MarketDataProvider;
 import com.investapp.api.SnapshotStore;
 import com.investapp.dao.Database;
 import com.investapp.model.AssetCategory;
+import com.investapp.model.Quote;
 import com.investapp.service.MarketService;
 import com.investapp.util.AppConfig;
+import com.investapp.util.Money;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Rectangle;
@@ -41,8 +43,9 @@ import javax.swing.text.JTextComponent;
 /**
  * Dev-only launcher for screenshot checks (test scope, never shipped). It drives the real windows by component
  * name, the way a user would type and click. Usage (exec:java, classpathScope=test): mode = login-error |
- * register-mismatch | register-and-login | main | logout | market | snapshot | crypto. For market/snapshot the second argument
- * is the screenshot directory; snapshot runs with every price provider failing, as if offline.
+ * register-mismatch | register-and-login | main | logout | market | snapshot | crypto | task12. For market/snapshot/task12
+ * the second argument is the screenshot directory; snapshot runs with every price provider failing, as if offline.
+ * task12 registers a fresh user (third argument, default preview12) and runs the Holdings/Funds checks.
  */
 public final class UiPreview {
     private static File shots;
@@ -62,6 +65,14 @@ public final class UiPreview {
                 shots = new File(args.length > 1 ? args[1] : ".");
                 try {
                     market(ctx, db, mode, args.length > 3 ? args[2] : "demo", args.length > 3 ? args[3] : "demo123");
+                } finally {
+                    System.exit(0);
+                }
+            }
+            case "task12" -> {
+                shots = new File(args.length > 1 ? args[1] : ".");
+                try {
+                    task12(ctx, db, args.length > 2 ? args[2] : "preview12");
                 } finally {
                     System.exit(0);
                 }
@@ -277,6 +288,186 @@ public final class UiPreview {
         waitFor(() -> top() instanceof MainFrame m && m != mf ? m : null, 8000);
         Thread.sleep(1500);
         System.out.println("listeners after re-login: " + listenerCount(ctx.marketService));
+    }
+
+    /** Fresh user: deposit 1000, buy 2 AAPL (Market), sell 1 (from the Holdings row), withdraw too much, check DB. */
+    private static void task12(AppContext ctx, Database db, String user) throws Exception {
+        String pass = "preview123";
+        SwingUtilities.invokeLater(() -> button(top(), "createAccount").doClick());
+        RegisterDialog reg = waitFor(() -> top() instanceof RegisterDialog d ? d : null, 5000);
+        onEdt(() -> {
+            text(reg, "fullName").setText("Preview Twelve");
+            text(reg, "username").setText(user);
+            text(reg, "password").setText(pass);
+            text(reg, "confirm").setText(pass);
+            button(reg, "create").doClick();
+        });
+        waitFor(() -> top() instanceof LoginFrame ? Boolean.TRUE : null, 8000);
+        onEdt(() -> System.out.println("register: " + label(top(), "message")));
+        login(user, pass);
+        MainFrame mf = waitFor(() -> top() instanceof MainFrame m ? m : null, 8000);
+        long userId = ctx.currentUser().id();
+        waitLoaded(mf);
+        JTabbedPane tabs = (JTabbedPane) find(mf, "tabs");
+        HoldingsPanel holdings = (HoldingsPanel) find(mf, "holdings");
+        JTable htable = (JTable) find(mf, "holdingsTable");
+
+        onEdt(() -> tabs.setSelectedIndex(1));
+        Thread.sleep(1500);
+        onEdt(() -> System.out.println("holdings empty-state visible=" + find(mf, "holdingsEmpty").isShowing()
+                + " text='" + label(mf, "holdingsEmpty") + "' | " + footer(mf)));
+        shoot(mf, "task12-holdings-empty");
+
+        // Deposit 1000; two clicks in one EDT task must create one transfer only.
+        onEdt(() -> tabs.setSelectedIndex(2));
+        long transfersBefore = decimal(db, "SELECT COUNT(*) FROM fund_transfers WHERE user_id = ?", userId).longValue();
+        onEdt(() -> {
+            text(mf, "amount").setText("1000");
+            button(mf, "deposit").doClick();
+            button(mf, "deposit").doClick();
+            System.out.println("after double click: deposit enabled=" + button(mf, "deposit").isEnabled());
+        });
+        waitFor(() -> label(mf, "fundsMessage").isBlank() ? null : Boolean.TRUE, 10000);
+        Thread.sleep(1000);
+        long transfersAfter = decimal(db, "SELECT COUNT(*) FROM fund_transfers WHERE user_id = ?", userId).longValue();
+        onEdt(() -> {
+            JLabel m = (JLabel) find(mf, "fundsMessage");
+            JTable h = (JTable) find(mf, "historyTable");
+            System.out.println("deposit -> '" + m.getText() + "' muted=" + m.getForeground().equals(Theme.MUTED)
+                    + " | history rows=" + h.getRowCount() + " | header: " + label(mf, "balance"));
+            for (int r = 0; r < h.getRowCount(); r++) {
+                System.out.println("  history " + h.getValueAt(r, 0) + " " + h.getValueAt(r, 1) + " "
+                        + h.getValueAt(r, 2) + " " + h.getValueAt(r, 3));
+            }
+        });
+        System.out.println("fund_transfers " + transfersBefore + " -> " + transfersAfter);
+        Thread.sleep(1100);
+
+        // Buy 2 AAPL from the Market tab.
+        onEdt(() -> tabs.setSelectedIndex(0));
+        waitLoaded(mf);
+        MarketPanel market = (MarketPanel) find(mf, "market");
+        JTable stocks = (JTable) find(mf, "table-STOCK");
+        SwingUtilities.invokeLater(() -> market.open(stocks, rowOf(stocks, "AAPL")));
+        trade(waitFor(() -> top() instanceof AssetDialog d ? d : null, 5000), "2", "buy");
+        Thread.sleep(1100);
+
+        // Sell 1 from the Holdings row (the double-click / Enter path).
+        onEdt(() -> tabs.setSelectedIndex(1));
+        waitFor(() -> htable.getRowCount() == 1 ? Boolean.TRUE : null, 10000);
+        Thread.sleep(500);
+        onEdt(() -> System.out.println("after buy: " + row(htable, 0) + " | " + footer(mf)));
+        SwingUtilities.invokeLater(() -> holdings.open(0));
+        AssetDialog sellDialog = waitFor(() -> top() instanceof AssetDialog d ? d : null, 5000);
+        Thread.sleep(1200);
+        onEdt(() -> System.out.println("dialog from holdings: " + label(sellDialog, "owned")));
+        trade(sellDialog, "1", "sell");
+        Thread.sleep(2000);
+        onEdt(() -> System.out.println("after sell: " + row(htable, 0) + " | " + footer(mf)));
+
+        BigDecimal buyPrice = decimal(db,
+                "SELECT unit_price FROM transactions WHERE user_id = ? AND side = 'BUY' ORDER BY id DESC LIMIT 1",
+                userId);
+        BigDecimal sellPrice = decimal(db,
+                "SELECT unit_price FROM transactions WHERE user_id = ? AND side = 'SELL' ORDER BY id DESC LIMIT 1",
+                userId);
+        String expectedRealised = Renderers.signedMoney(sellPrice.subtract(buyPrice));
+        System.out.println("db buy unit_price=" + buyPrice + " sell unit_price=" + sellPrice
+                + " -> expected avg " + Money.formatPrice(buyPrice) + ", realised " + expectedRealised);
+        onEdt(() -> {
+            BigDecimal qty = (BigDecimal) htable.getValueAt(0, 2);
+            BigDecimal avg = (BigDecimal) htable.getValueAt(0, 3);
+            System.out.println("CHECK qty==1: " + (qty.compareTo(BigDecimal.ONE) == 0)
+                    + " | avg==buy: " + (avg.compareTo(buyPrice) == 0)
+                    + " | realised label==expected: " + label(mf, "realised").equals(expectedRealised));
+        });
+        shoot(mf, "task12-holdings");
+
+        onEdt(() -> tabs.setSelectedIndex(2));
+        Thread.sleep(1000);
+        shoot(mf, "task12-funds");
+        onEdt(() -> {
+            text(mf, "amount").setText("999999");
+            button(mf, "withdraw").doClick();
+        });
+        waitFor(() -> label(mf, "fundsMessage").isBlank() ? null : Boolean.TRUE, 10000);
+        Thread.sleep(500);
+        onEdt(() -> {
+            JLabel m = (JLabel) find(mf, "fundsMessage");
+            System.out.println("withdraw 999999 -> '" + m.getText() + "' loss=" + m.getForeground().equals(Theme.LOSS)
+                    + " | withdraw enabled again=" + button(mf, "withdraw").isEnabled());
+        });
+        shoot(mf, "task12-funds-error");
+
+        BigDecimal balance = balance(db, userId);
+        System.out.println("users.balance=" + balance);
+        String newest = "SELECT src, balance_after, created_at, id FROM ("
+                + "SELECT 'transactions' src, balance_after, created_at, id FROM transactions WHERE user_id = ? "
+                + "UNION ALL SELECT 'fund_transfers', balance_after, created_at, id FROM fund_transfers "
+                + "WHERE user_id = ?) x ORDER BY created_at DESC LIMIT 3";
+        try (Connection c = db.connect(); PreparedStatement ps = c.prepareStatement(newest)) {
+            ps.setLong(1, userId);
+            ps.setLong(2, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                boolean first = true;
+                while (rs.next()) {
+                    System.out.println("  newest " + rs.getString(1) + "#" + rs.getLong(4) + " " + rs.getTimestamp(3)
+                            + " balance_after=" + rs.getBigDecimal(2));
+                    if (first) {
+                        System.out.println("CHECK users.balance == newest balance_after: "
+                                + (rs.getBigDecimal(2).compareTo(balance) == 0));
+                        first = false;
+                    }
+                }
+            }
+        }
+        onEdt(() -> System.out.println("header: " + label(mf, "balance") + " | " + footer(mf)));
+
+        // Live AAPL is a weekend close, so both trades above had the same price and realised stayed $0.00. Sell 0.5
+        // more through TradingService at buy + $5 (a synthetic quote) to see the footer and colours move.
+        Quote base = ctx.marketService.cached("AAPL").orElseThrow();
+        Quote higher = new Quote(base.asset(), buyPrice.add(new BigDecimal("5")), base.change(), base.changePercent(),
+                Instant.now(), base.source());
+        ctx.tradingService.sell(userId, base.asset(), new BigDecimal("0.5"), higher);
+        onEdt(mf::tradeCompleted);
+        waitFor(() -> label(mf, "realised").equals("+$2.50") ? Boolean.TRUE : null, 10000);
+        onEdt(() -> {
+            tabs.setSelectedIndex(1);
+            System.out.println("after synthetic sell: " + row(htable, 0) + " | " + footer(mf)
+                    + " | realised gain colour=" + find(mf, "realised").getForeground().equals(Theme.GAIN));
+        });
+        shoot(mf, "task12-holdings-realised");
+    }
+
+    /** Types {@code qty} in an open asset dialog, presses Buy or Sell, confirms, and dismisses the success message. */
+    private static void trade(AssetDialog dialog, String qty, String side) throws Exception {
+        Thread.sleep(800);
+        onEdt(() -> {
+            text(dialog, "quantity").setText(qty);
+            button(dialog, side).doClick();
+        });
+        JOptionPane confirm = waitFor(UiPreview::optionPane, 15000);
+        answer(confirm, JOptionPane.YES_OPTION, "confirm");
+        JOptionPane success = waitFor(() -> {
+            JOptionPane p = optionPane();
+            return p != null && p != confirm ? p : null;
+        }, 15000);
+        answer(success, JOptionPane.OK_OPTION, "success");
+        waitFor(() -> dialog.isDisplayable() ? null : Boolean.TRUE, 5000);
+    }
+
+    private static String row(JTable t, int r) {
+        StringBuilder sb = new StringBuilder();
+        for (int c = 0; c < t.getColumnCount(); c++) {
+            sb.append(c == 0 ? "" : ", ").append(t.getColumnName(c)).append('=').append(t.getValueAt(r, c));
+        }
+        return sb.toString();
+    }
+
+    private static String footer(Container root) {
+        return "Invested " + label(root, "invested") + ", Current value " + label(root, "currentValue")
+                + ", Unrealised " + label(root, "unrealised") + ", Realised " + label(root, "realised")
+                + ", Cash " + label(root, "cash");
     }
 
     private static void login(String user, String pass) throws Exception {

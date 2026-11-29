@@ -32,6 +32,8 @@ public class MainFrame extends JFrame {
     private final JTabbedPane tabs = new JTabbedPane();
     private final StatusBar statusBar = new StatusBar();
     private MarketPanel marketPanel;
+    private HoldingsPanel holdingsPanel;
+    private FundsPanel fundsPanel;
 
     public MainFrame(AppContext ctx) {
         super("Investment Tracker");
@@ -48,8 +50,13 @@ public class MainFrame extends JFrame {
         setContentPane(root);
 
         logoutButton.addActionListener(e -> logout());
+        tabs.setName("tabs");
         marketPanel = new MarketPanel(ctx, this);
+        holdingsPanel = new HoldingsPanel(ctx, this);
+        fundsPanel = new FundsPanel(ctx, this);
         setTab(0, marketPanel);
+        setTab(1, holdingsPanel);
+        setTab(2, fundsPanel);
         showBalance(ctx.currentUser());
         // Start keyboard focus on the tabs rather than on Log out, the first focusable component.
         addWindowListener(new WindowAdapter() {
@@ -88,9 +95,11 @@ public class MainFrame extends JFrame {
         }.execute();
     }
 
-    /** Called after a buy or sell succeeds: re-reads the balance (and, once it exists, the Holdings tab). */
+    /** Called after a buy or sell succeeds: re-reads the balance, the Holdings tab and the Funds history. */
     public void tradeCompleted() {
         refreshBalance();
+        holdingsPanel.reload();
+        fundsPanel.reload();
     }
 
     public StatusBar statusBar() {
@@ -112,6 +121,9 @@ public class MainFrame extends JFrame {
     public void dispose() {
         if (marketPanel != null) {
             marketPanel.detach();
+        }
+        if (holdingsPanel != null) {
+            holdingsPanel.detach();
         }
         super.dispose();
     }
@@ -172,6 +184,9 @@ public class MainFrame extends JFrame {
     private void showBalance(User user) {
         if (marketPanel != null) {
             marketPanel.balanceChanged(user);
+        }
+        if (holdingsPanel != null) {
+            holdingsPanel.balanceChanged(user);
         }
         if (user == null) {
             userLabel.setText("");
