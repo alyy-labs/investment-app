@@ -1,0 +1,42 @@
+@startuml use-case
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam dpi 110
+title Use Case Diagram - Investment Simulator
+left to right direction
+actor "User" as U
+actor "Market Data API\n(Finnhub / CoinGecko)" as M
+actor "News API\n(Finnhub)" as N
+rectangle "Investment Simulator" {
+  usecase "Register" as UC1
+  usecase "Login" as UC2
+  usecase "Logout" as UC3
+  usecase "View Market" as UC4
+  usecase "View Asset" as UC5
+  usecase "Buy" as UC6
+  usecase "Sell" as UC7
+  usecase "Get Fresh Price" as UC8
+  usecase "View Holdings" as UC9
+  usecase "Deposit" as UC10
+  usecase "Withdraw" as UC11
+  usecase "View News" as UC12
+}
+U --> UC1
+U --> UC2
+U --> UC3
+U --> UC4
+U --> UC5
+U --> UC6
+U --> UC7
+U --> UC9
+U --> UC10
+U --> UC11
+U --> UC12
+UC6 ..> UC8 : <<include>>
+UC7 ..> UC8 : <<include>>
+UC4 --> M
+UC8 --> M
+UC12 --> N
+@enduml

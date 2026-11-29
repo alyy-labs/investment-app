@@ -1,0 +1,58 @@
+@startuml dfd-level1
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam dpi 110
+title Data Flow Diagram - Level 1
+skinparam rectangle {
+  RoundCornerThreshold 30
+}
+rectangle "User" as U
+rectangle "Market Data APIs\n(Finnhub, CoinGecko)" as API
+rectangle "Finnhub News API" as NAPI
+
+rectangle "1.0\nManage\nAccount" as P1
+rectangle "2.0\nView\nMarket" as P2
+rectangle "3.0\nTrade" as P3
+rectangle "4.0\nManage\nFunds" as P4
+rectangle "5.0\nView\nHoldings" as P5
+rectangle "6.0\nView\nNews" as P6
+
+database "D1  users" as D1
+database "D2  transactions" as D2
+database "D3  fund_transfers" as D3
+
+U --> P1 : username, name, password
+P1 --> U : login result / user profile
+P1 --> D1 : new user (hash, salt)
+D1 --> P1 : user record
+
+U --> P2 : category / refresh request
+P2 --> U : quotes (live or snapshot)
+API --> P2 : price data
+P2 --> API : quote request
+
+U --> P3 : asset, quantity, confirm
+P3 --> U : trade receipt / error
+P2 --> P3 : fresh quote
+D1 <--> P3 : read and update balance
+P3 --> D2 : BUY / SELL record
+D2 --> P3 : owned quantity
+
+U --> P4 : deposit / withdraw amount
+P4 --> U : new balance, balance history
+D1 <--> P4 : read and update balance
+P4 --> D3 : transfer record
+D3 --> P4 : transfers
+D2 --> P4 : trades (balance history)
+
+U --> P5 : view holdings request
+P5 --> U : holdings, value, P&L
+D2 --> P5 : trade history
+P2 --> P5 : current quotes
+
+U --> P6 : news request
+P6 --> U : finance headlines
+NAPI --> P6 : news items
+@enduml

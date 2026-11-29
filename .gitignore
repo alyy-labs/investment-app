@@ -5,3 +5,4 @@ config.properties
 .claude/settings.local.json
 ~$*.docx
 .superpowers/
+tools/

@@ -1,0 +1,39 @@
+@startuml seq-market-fallback
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam dpi 110
+title Sequence - Market loading: cache, provider, snapshot fallback
+actor User
+participant MarketPanel
+participant MarketService
+participant "MarketDataProvider\n(Finnhub / CoinGecko)" as P
+participant SnapshotStore
+participant "PriceListener(s)" as L
+
+User -> MarketPanel : open tab / choose category / Refresh
+MarketPanel -> MarketService : quotes(category, forceRefresh)
+alt cache entry younger than 60 s and not forceRefresh
+  MarketService --> MarketPanel : cached quotes
+else cache miss, expired or forced
+  MarketService -> P : getQuotes(category, assets)
+  alt provider returns quotes
+    P --> MarketService : live quotes
+  else IOException or RuntimeException
+    P --> MarketService : failure (live list empty)
+  end
+  loop for each asset in the category
+    alt live quote found
+      MarketService -> MarketService : use live Quote (LIVE)
+    else not found
+      MarketService -> SnapshotStore : quote(asset)
+      SnapshotStore --> MarketService : Quote (SNAPSHOT)
+    end
+  end
+  MarketService -> MarketService : update category and symbol caches
+  MarketService -> L : pricesUpdated(category, quotes)
+  MarketService --> MarketPanel : quotes
+end
+MarketPanel --> User : table with Live / Offline status
+@enduml

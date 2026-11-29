@@ -1,0 +1,51 @@
+@startuml seq-sell
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam dpi 110
+title Sequence - Sell an asset
+actor User
+participant AssetDialog
+participant MarketService
+participant TradingService
+participant JdbcAccountStore as Store
+database MySQL
+participant MainFrame
+
+User -> AssetDialog : enter quantity, click Sell
+AssetDialog -> MarketService : freshQuote(asset)
+MarketService --> AssetDialog : Quote (live, or snapshot fallback)
+AssetDialog --> User : confirm "Sell qty SYMBOL at price?"
+User -> AssetDialog : Yes
+AssetDialog -> TradingService : sell(userId, asset, qty, quote)
+TradingService -> TradingService : validate qty > 0 and total >= 0.01
+TradingService -> Store : withLockedAccount(userId, work)
+Store -> MySQL : BEGIN
+Store -> MySQL : SELECT balance FROM users WHERE id = ? FOR UPDATE
+Store -> TradingService : work.run(LockedAccount)
+TradingService -> Store : ownedQuantity(symbol)
+Store -> MySQL : SELECT SUM(BUY - SELL) FROM transactions
+MySQL --> Store : owned
+alt owned = 0
+  TradingService --> Store : ValidationException("You don't own any ...")
+  Store -> MySQL : ROLLBACK
+  Store --> AssetDialog : ValidationException
+  AssetDialog --> User : show error
+else quantity > owned
+  TradingService --> Store : ValidationException("You only own ...")
+  Store -> MySQL : ROLLBACK
+  Store --> AssetDialog : ValidationException
+  AssetDialog --> User : show error
+else sellable
+  TradingService -> Store : setBalance(balance + total)
+  Store -> MySQL : UPDATE users SET balance = ?
+  TradingService -> Store : insertTrade(draft SELL)
+  Store -> MySQL : INSERT INTO transactions
+  Store -> MySQL : COMMIT
+  Store --> TradingService : Trade
+  TradingService --> AssetDialog : Trade
+  AssetDialog -> MainFrame : tradeCompleted()
+  AssetDialog --> User : "Sale complete"
+end
+@enduml

@@ -1,0 +1,61 @@
+@startuml seq-login
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam dpi 110
+title Sequence - Register and Login
+actor User
+participant LoginFrame
+participant RegisterDialog
+participant AuthService
+participant PasswordHasher
+participant JdbcUserDao
+database MySQL
+participant AppContext
+participant MainFrame
+
+group Register
+  User -> LoginFrame : click Register
+  LoginFrame -> RegisterDialog : open
+  User -> RegisterDialog : username, full name, password
+  RegisterDialog -> AuthService : register(username, fullName, password)
+  AuthService -> AuthService : validate username (3-50 chars), password (6+ chars)
+  alt invalid
+    AuthService --> RegisterDialog : ValidationException
+    RegisterDialog --> User : show error
+  else valid
+    AuthService -> PasswordHasher : newSalt()
+    AuthService -> PasswordHasher : hash(password, salt)
+    AuthService -> JdbcUserDao : insert(username, fullName, hash, salt)
+    JdbcUserDao -> MySQL : INSERT INTO users
+    JdbcUserDao --> AuthService : User
+    AuthService --> RegisterDialog : User
+    RegisterDialog --> User : account created
+  end
+end
+
+group Login
+  User -> LoginFrame : username, password
+  LoginFrame -> AuthService : login(username, password)
+  AuthService -> JdbcUserDao : findByUsername(username)
+  JdbcUserDao -> MySQL : SELECT ... FROM users WHERE username = ?
+  MySQL --> JdbcUserDao : row
+  JdbcUserDao --> AuthService : Optional<UserRecord>
+  alt user not found
+    AuthService --> LoginFrame : ValidationException (bad login)
+    LoginFrame --> User : show error
+  else found
+    AuthService -> PasswordHasher : verify(password, salt, hash)
+    alt mismatch
+      AuthService --> LoginFrame : ValidationException (bad login)
+      LoginFrame --> User : show error
+    else match
+      AuthService --> LoginFrame : User
+      LoginFrame -> AppContext : setCurrentUser(user)
+      LoginFrame -> MainFrame : open
+      MainFrame --> User : main window
+    end
+  end
+end
+@enduml

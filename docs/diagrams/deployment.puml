@@ -1,0 +1,25 @@
+@startuml deployment
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam dpi 110
+title Deployment Diagram
+node "User PC (Windows)" {
+  node "JVM (Java 17)" {
+    artifact "Investment Tracker\n(Swing UI, services, DAOs)" as app
+    artifact "config.properties\n(DB login, Finnhub key)" as cfg
+    artifact "snapshot.json\n(offline data)" as snap
+  }
+  node "Local MySQL Server\n(localhost:3306)" {
+    database "investapp\nusers, transactions,\nfund_transfers" as db
+  }
+}
+cloud "Finnhub API\nfinnhub.io" as F
+cloud "CoinGecko API\napi.coingecko.com" as C
+app ..> cfg : reads
+app ..> snap : offline fallback
+app --> db : JDBC (TCP 3306)
+app --> F : HTTPS
+app --> C : HTTPS
+@enduml

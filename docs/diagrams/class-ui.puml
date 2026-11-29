@@ -1,0 +1,80 @@
+@startuml class-ui
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam dpi 110
+title Class Diagram - ui package (Swing)
+hide empty members
+skinparam classAttributeIconSize 0
+
+class AppContext {
+  +authService; +fundsService; +tradingService
+  +portfolioService; +marketService; +newsService; +userDao
+  +currentUser(): User
+  +setCurrentUser(user)
+  +refreshUser(): User
+}
+class LoginFrame <<JFrame>>
+class RegisterDialog <<JDialog>>
+class MainFrame <<JFrame>> {
+  +refreshBalance()
+  +tradeCompleted()
+  +showLive(updatedAt)
+  +showSnapshot(takenOn)
+  -logout()
+}
+class MarketPanel <<JPanel>> {
+  +detach()
+  +balanceChanged(user)
+  +pricesUpdated(category, quotes)
+}
+class AssetDialog <<JDialog>> {
+  +pricesUpdated(category, quotes)
+  ~{static} confirmText(side, qty, symbol, price)
+}
+class HoldingsPanel <<JPanel>> {
+  +reload()
+  +pricesUpdated(category, quotes)
+}
+class FundsPanel <<JPanel>>
+class NewsPanel <<JPanel>>
+class StatusBar <<JPanel>>
+class Theme <<utility>>
+class Renderers <<utility>>
+class Errors <<utility>>
+interface PriceListener <<service>>
+class MarketService <<service>>
+class AuthService <<service>>
+class TradingService <<service>>
+class FundsService <<service>>
+class PortfolioService <<service>>
+class NewsService <<service>>
+
+LoginFrame --> AppContext
+LoginFrame ..> RegisterDialog : opens
+LoginFrame ..> MainFrame : opens on login
+MainFrame --> AppContext
+MainFrame *-- MarketPanel
+MainFrame *-- HoldingsPanel
+MainFrame *-- FundsPanel
+MainFrame *-- NewsPanel
+MainFrame *-- StatusBar
+MarketPanel ..> AssetDialog : opens
+HoldingsPanel ..> AssetDialog : opens
+MarketPanel ..|> PriceListener
+AssetDialog ..|> PriceListener
+HoldingsPanel ..|> PriceListener
+AppContext o-- AuthService
+AppContext o-- FundsService
+AppContext o-- TradingService
+AppContext o-- PortfolioService
+AppContext o-- MarketService
+AppContext o-- NewsService
+MarketService o-- "0..*" PriceListener
+MarketPanel ..> Renderers
+HoldingsPanel ..> Renderers
+FundsPanel ..> Renderers
+MainFrame ..> Theme
+LoginFrame ..> Errors
+@enduml

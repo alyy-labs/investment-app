@@ -1,0 +1,42 @@
+@startuml package
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam dpi 110
+title Package Diagram - layers of com.investapp
+skinparam packageStyle rectangle
+package "com.investapp" {
+  package "ui" as ui <<Swing screens>> {
+  }
+  package "service" as service <<business rules>> {
+  }
+  package "dao" as dao <<JDBC persistence>> {
+  }
+  package "api" as api <<Finnhub, CoinGecko, snapshot>> {
+  }
+  package "model" as model <<records and enums>> {
+  }
+  package "util" as util <<AppConfig, Money, InputParser>> {
+  }
+  package "Main" as main <<entry point and wiring>> {
+  }
+}
+main ..> ui : starts LoginFrame
+main ..> service : wires
+main ..> dao : wires
+main ..> api : wires
+main ..> util : loads config
+ui --> service
+ui --> model
+ui ..> util
+ui ..> dao
+ui ..> api
+service --> dao
+service --> api
+service --> model
+service ..> util
+dao --> model
+api --> model
+api ..> util
+@enduml

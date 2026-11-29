@@ -1,0 +1,112 @@
+@startuml class-model
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam dpi 110
+title Class Diagram - model package
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "com.investapp.model" {
+  class User <<record>> {
+    id
+    username
+    fullName
+    balance
+  }
+  class Asset <<record>> {
+    symbol
+    name
+    category
+    apiId
+  }
+  enum AssetCategory {
+    STOCK
+    ETF
+    COMMODITY
+    CRYPTO
+  }
+  class Quote <<record>> {
+    asset
+    price
+    change
+    changePercent
+    asOf
+    source
+  }
+  enum PriceSource {
+    LIVE
+    SNAPSHOT
+  }
+  class Trade <<record>> {
+    id
+    userId
+    symbol
+    assetName
+    category
+    side
+    quantity
+    unitPrice
+    total
+    balanceAfter
+    createdAt
+  }
+  enum TradeSide {
+    BUY
+    SELL
+  }
+  class FundTransfer <<record>> {
+    id
+    userId
+    type
+    amount
+    balanceAfter
+    createdAt
+  }
+  enum TransferType {
+    DEPOSIT
+    WITHDRAWAL
+  }
+  class Holding <<record>> {
+    symbol
+    name
+    category
+    quantity
+    averageCost
+  }
+  class HoldingValuation <<record>> {
+    holding
+    quote
+    value
+    pnl
+    pnlPercent
+  }
+  class PortfolioSummary <<record>> {
+    holdings
+    realizedPnl
+  }
+  class BalanceChange <<record>> {
+    at
+    description
+    amount
+    balanceAfter
+  }
+  class NewsItem <<record>> {
+    headline
+    source
+    publishedAt
+    summary
+    url
+  }
+}
+
+Quote --> Asset
+Quote --> PriceSource
+Asset --> AssetCategory
+Trade --> TradeSide
+FundTransfer --> TransferType
+PortfolioSummary o-- Holding
+HoldingValuation --> Holding
+HoldingValuation --> Quote
+@enduml

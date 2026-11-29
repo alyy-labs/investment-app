@@ -1,0 +1,154 @@
+@startuml class
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam dpi 110
+title Class Diagram - service, dao and api (model in class-model, UI in class-ui)
+left to right direction
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "com.investapp.service" {
+  class AuthService {
+    +register(username, fullName, char[] password): User
+    +login(username, char[] password): User
+  }
+  class PasswordHasher <<utility>> {
+    +newSalt(): String
+    +hash(char[] password, salt): String
+    +verify(char[] password, salt, hash): boolean
+  }
+  class TradingService {
+    +buy(userId, asset, qty, quote): Trade
+    +sell(userId, asset, qty, quote): Trade
+    +{static} totalFor(qty, price): BigDecimal
+  }
+  class FundsService {
+    +deposit(userId, amount): FundTransfer
+    +withdraw(userId, amount): FundTransfer
+    +history(userId): List<FundTransfer>
+    +balanceHistory(userId): List<BalanceChange>
+  }
+  class PortfolioService {
+    +summarize(userId): PortfolioSummary
+    +{static} fromTrades(trades): PortfolioSummary
+    +{static} value(holding, quote): HoldingValuation
+  }
+  class MarketService {
+    -TTL = 60 s
+    +quotes(category, forceRefresh): List<Quote>
+    +snapshotTakenOn(): LocalDate
+    +freshQuote(asset): Quote
+    +cached(symbol): Optional<Quote>
+    +addListener(listener)
+    +removeListener(listener)
+  }
+  interface PriceListener <<observer>> {
+    +pricesUpdated(category, quotes)
+  }
+  class NewsService {
+    +latest(): NewsResult
+  }
+  class NewsResult <<record>> {
+    items
+    source
+  }
+  class ValidationException
+}
+
+package "com.investapp.dao" {
+  interface UserDao {
+    +findByUsername(name): Optional<UserRecord>
+    +findById(id): Optional<User>
+    +insert(username, fullName, hash, salt): User
+  }
+  interface AccountStore {
+    +withLockedAccount(userId, work): T
+  }
+  interface AccountWork<T> {
+    +run(account): T
+  }
+  interface LockedAccount {
+    +balance(): BigDecimal
+    +ownedQuantity(symbol): BigDecimal
+    +setBalance(balance)
+    +insertTrade(draft): Trade
+    +insertTransfer(draft): FundTransfer
+  }
+  interface HistoryDao {
+    +tradesFor(userId): List<Trade>
+    +transfersFor(userId): List<FundTransfer>
+  }
+  class JdbcUserDao
+  class JdbcAccountStore
+  class JdbcHistoryDao
+  class Database {
+    +connect(): Connection
+  }
+  class UserRecord <<record>> {
+    user
+    passwordHash
+    passwordSalt
+  }
+}
+
+package "com.investapp.api" {
+  interface MarketDataProvider <<strategy>> {
+    +getQuotes(category, assets): List<Quote> throws IOException
+  }
+  class FinnhubProvider
+  class CoinGeckoProvider
+  interface NewsProvider {
+    +latest(): List<NewsItem>
+  }
+  class FinnhubNewsProvider {
+    +latest(): List<NewsItem>
+    +fetch(category): List<NewsItem>
+    +{static} isFinance(item): boolean
+  }
+  interface HttpFetcher {
+    +get(url): String
+  }
+  class JdkHttpFetcher
+  class SnapshotStore {
+    +quote(asset): Optional<Quote>
+    +news(): List<NewsItem>
+    +takenOn(): LocalDate
+  }
+}
+
+AuthService --> UserDao
+AuthService ..> PasswordHasher
+TradingService --> AccountStore
+FundsService --> AccountStore
+FundsService --> HistoryDao
+PortfolioService --> HistoryDao
+MarketService --> "1..*" MarketDataProvider : by category
+MarketService --> SnapshotStore : fallback
+MarketService o-- "0..*" PriceListener : notifies
+NewsService --> NewsProvider
+NewsService --> SnapshotStore : fallback
+NewsService ..> NewsResult
+AuthService ..> ValidationException
+TradingService ..> ValidationException
+
+AccountStore ..> AccountWork : runs
+AccountWork ..> LockedAccount
+JdbcUserDao ..|> UserDao
+JdbcAccountStore ..|> AccountStore
+JdbcHistoryDao ..|> HistoryDao
+JdbcUserDao --> Database
+JdbcAccountStore --> Database
+JdbcHistoryDao --> Database
+UserDao ..> UserRecord
+
+FinnhubProvider ..|> MarketDataProvider
+CoinGeckoProvider ..|> MarketDataProvider
+FinnhubNewsProvider ..|> NewsProvider
+FinnhubProvider --> HttpFetcher
+CoinGeckoProvider --> HttpFetcher
+FinnhubNewsProvider --> HttpFetcher
+JdkHttpFetcher ..|> HttpFetcher
+
+@enduml

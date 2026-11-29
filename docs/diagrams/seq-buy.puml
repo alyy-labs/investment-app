@@ -1,0 +1,55 @@
+@startuml seq-buy
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam dpi 110
+title Sequence - Buy an asset
+actor User
+participant AssetDialog
+participant MarketService
+participant "Provider\n(Finnhub / CoinGecko)" as P
+participant SnapshotStore
+participant TradingService
+participant JdbcAccountStore as Store
+database MySQL
+participant MainFrame
+
+User -> AssetDialog : enter quantity, click Buy
+AssetDialog -> AssetDialog : InputParser.parseQuantity(text)
+note right : invalid input: error shown, flow ends
+AssetDialog -> MarketService : freshQuote(asset)
+MarketService -> P : getQuotes(category, [asset])
+alt provider answers
+  P --> MarketService : live Quote
+else IOException or error
+  MarketService -> SnapshotStore : quote(asset)
+  SnapshotStore --> MarketService : snapshot Quote
+end
+MarketService --> AssetDialog : Quote
+AssetDialog --> User : confirm "Buy qty SYMBOL at price?"
+User -> AssetDialog : Yes
+AssetDialog -> TradingService : buy(userId, asset, qty, quote)
+TradingService -> TradingService : validate qty > 0 and total >= 0.01
+TradingService -> Store : withLockedAccount(userId, work)
+Store -> MySQL : BEGIN (autocommit off)
+Store -> MySQL : SELECT balance FROM users WHERE id = ? FOR UPDATE
+MySQL --> Store : balance (row locked)
+Store -> TradingService : work.run(LockedAccount)
+alt total > balance
+  TradingService --> Store : ValidationException("Insufficient balance")
+  Store -> MySQL : ROLLBACK
+  Store --> AssetDialog : ValidationException
+  AssetDialog --> User : show error
+else enough funds
+  TradingService -> Store : setBalance(balance - total)
+  Store -> MySQL : UPDATE users SET balance = ?
+  TradingService -> Store : insertTrade(draft BUY)
+  Store -> MySQL : INSERT INTO transactions
+  Store -> MySQL : COMMIT
+  Store --> TradingService : Trade
+  TradingService --> AssetDialog : Trade
+  AssetDialog -> MainFrame : tradeCompleted()
+  AssetDialog --> User : "Purchase complete"
+end
+@enduml
