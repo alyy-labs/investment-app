@@ -137,9 +137,9 @@ src/main/resources/     snapshot.json (offline fallback)
 src/test/java/          JUnit 5 tests; tools/SnapshotGenerator (snapshot refresh)
 ```
 
-| Member | Module |
-| --- | --- |
-| Ali Raza | `api` package, `MarketService`, Market tab and asset dialog, overall integration (`Main`) |
-| Prem Vishal | `schema.sql`, the `dao` package, `TradingService` |
-| Muhammad Ehsan | Swing shell and theme (`MainFrame`, `Theme`, `StatusBar`), Holdings tab (`PortfolioService`), Funds tab (`FundsService`) |
-| Adil Ali | `AuthService`, login and registration, `NewsService` and the News tab, this README |
+| Member | CMS ID | Module |
+| --- | --- | --- |
+| Ali Raza | 023-25-0202 | `api` package, `MarketService`, Market tab and asset dialog, overall integration (`Main`) |
+| Prem Vishal | 023-25-0227 | `schema.sql`, the `dao` package, `TradingService` |
+| Muhammad Ehsan | 023-25-0206 | Swing shell and theme (`MainFrame`, `Theme`, `StatusBar`), Holdings tab (`PortfolioService`), Funds tab (`FundsService`) |
+| Adil Ali | 023-25-0200 | `AuthService`, login and registration, `NewsService` and the News tab, this README |
