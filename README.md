@@ -17,6 +17,12 @@ snapshot and says so in the status bar.
 - A **free Finnhub API key** (see below). CoinGecko needs no key.
 - An internet connection for live prices. Without one the app still runs on snapshot data.
 
+## Project Summary
+
+Investment Tracker lets users practise trading 40 stocks, ETFs, commodity funds, and crypto with virtual money
+using live market quotes from Finnhub and CoinGecko alongside an automatic offline snapshot fallback. Users can
+deposit virtual cash, execute trades, monitor portfolio holdings and profit/loss, and browse curated market news.
+
 ## 1. Get a free Finnhub key
 
 1. Sign up at <https://finnhub.io/register> (free plan, no card needed).
